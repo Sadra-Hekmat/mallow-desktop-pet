@@ -4,7 +4,7 @@
 
 Build an English desktop cat for one person. She names it on first launch. Deliver a private Windows app with cursor play, kisses, belly rubs, reminders and curated fun facts. Android is the next target after Windows acceptance. Website, cloud sync, arbitrary window tracking, a second desktop OS release and personal messages are outside this release.
 
-**Start here.** Read [the latest report](development_report.md) for what actually ran. Use [DEV.md](../DEV.md) for commands. This plan overrides [v1](../plan-v1.md) on scheduling and scope. Keep its useful design detail. Phase 0 has a local shell with an empty pet surface. No production art exists yet. Windows CI and the physical laptop are separate checks. Only her laptop is available for physical Windows testing.
+**Start here.** Read [the latest report](development_report.md) for what actually ran. Use [DEV.md](../DEV.md) for commands. This plan overrides [v1](../plan-v1.md) on scheduling and scope. Keep its useful design detail. Phase 0 has a local shell with an empty pet surface. P1.1 has an unapproved production-grid sprite proposal with verified proofs. Windows CI and the physical laptop are separate checks. Only her laptop is available for physical Windows testing.
 
 **How to execute.** Pick the next ID in the report. Work on one unchecked task at a time in order within its phase. Read the indicated source sections. Run the relevant test plus `npm run check` and `npm run smoke` for desktop changes. Add missing automated cases with the feature. Mark a task only when it works. Stop at failed checks or missing owner decisions, record evidence, then fix or ask. Report what changed, what passed, what remains and one next ID. S means one small change. M means a focused session with tests.
 
@@ -63,6 +63,7 @@ Build an English desktop cat for one person. She names it on first launch. Deliv
 **Tasks**
 
 - [ ] (S) **P1.1** Create a proposed transparent 64×64 neutral front PNG under `assets/sprites` from the references. Supply native and nearest-neighbor 3× proofs. Check ears, clovers, stripes and bud against character §3. Stop for Sadra’s approval.
+  - Proposal ready for visual review. See [desktop-size proof](evidence/phase-1-neutral-front-3x.png) and the evidence in [the report](development_report.md).
 - [ ] (S) **P1.2** Record approval, palette, pixel pivot and ground line in `assets/sprites/master.md`. Export matching left and right PNGs. Check stripe order and highlight direction.
 - [ ] (M) **P1.3** Create the atlas described below. Build `tools/validate-atlas.mjs` per v1 §§12–13. Check transparent edges, grid, dimensions, unique IDs, pivots and bounds with invalid fixtures. Load the validated front in Pixi at 3× nearest filtering. Add debug anchor and body bounds.
 - [ ] (M) **P1.4** Add tray Show, Hide, Settings and Quit in Electron. Add two settings buttons for lower corners. Save a validated corner and safely restore it within the current work area. Update smoke for the new close behavior.

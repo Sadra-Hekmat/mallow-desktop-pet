@@ -15,9 +15,11 @@ Node 24, npm, TypeScript, Electron, Vite, PixiJS, React. Local only. `npm ci` th
 | `src/renderer/` | Local HTML, React controls, Pixi canvas, styles and bridge declarations |
 | `tests/` | Node tests and Electron smoke |
 | `assets/source/references/` | Five original design boards |
+| `assets/source/pixel-art/` | Editable pixel artwork and proof generator |
+| `assets/sprites/` | Exported sprite PNGs, including the neutral-front proposal |
 | `docs/` | Current plan, report and Windows checklist |
 | `docs/design/` | Original character and animation specifications |
-| `docs/evidence/` | Reviewed screenshots |
+| `docs/evidence/` | Screenshots and sprite proofs |
 | `.github/workflows/` | Windows CI definition |
 | Root | npm, build configs, developer guides, historical plan-v1.md |
 | `dist/` and `node_modules/` | Ignored build output and dependencies |

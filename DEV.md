@@ -9,7 +9,7 @@
 
 ## Copy this into Sol for the next task
 
-> Work only on P1.1 of docs/plan.md. Read docs/development_report.md first. Use assets/source/references/Mallow.png and docs/design/full-character-spec-v1-Mallow.md §§3–7. Create a proposed transparent 64×64 neutral front sprite and native and 3× nearest-neighbor proofs on contrasting backgrounds. Preserve both ears, sprout, clover chest mark, striped tail and pink bud. Check pixel dimensions, transparency, silhouette and alignment. Keep the references untouched. Do not animate, integrate, mark approved or start P1.2. Record the proof paths and checks in the report. Ask Sadra to approve the sprite or specify corrections. Return a short summary of files, checks and open issues.
+> Work on P1.1 of docs/plan.md. Read docs/development_report.md first. The sprite proposal already exists at assets/sprites/neutral-front-proposal.png with proofs in docs/evidence/phase-1-neutral-front-*.png. Revise the editable source in assets/source/pixel-art/neutral_front.py only according to Sadra’s feedback. Regenerate the PNG and verify dimensions, binary alpha, silhouette and exact integer-scale proofs. Record visual approval against the accepted file hash when Sadra gives it. Once approved, mark P1.1 complete and continue with P1.2 for the approved palette, pivot, ground row and left/right poses.
 
 For later sessions replace the example with the next ID from the report. When splitting work, give each worker one independent output and non-overlapping files. The orchestrator owns the plan, integration, verification and user communication.
 
