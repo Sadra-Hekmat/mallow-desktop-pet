@@ -119,8 +119,30 @@ function Settings() {
 
       <div className="introduction">
         <p className="intro-details">
-          Mallow lives on your desktop. Use the tray icon to reopen settings
-          after closing this window.
+          {state ? (
+            <>
+              Mallow is{" "}
+              <strong>
+                {state.activity === "hidden"
+                  ? "resting off-screen"
+                  : state.activity === "preview"
+                    ? "previewing an animation"
+                    : state.activity === "standing"
+                      ? "awake"
+                      : state.activity === "transition"
+                        ? "getting comfortable"
+                        : state.activity === "seated"
+                          ? "sitting"
+                          : state.activity === "waking"
+                            ? "waking up"
+                            : "sleeping"}
+              </strong>
+              , feeling {state.mood}.
+            </>
+          ) : (
+            "Mallow lives on your desktop."
+          )}{" "}
+          Use the tray icon to reopen settings.
         </p>
       </div>
 
@@ -223,7 +245,7 @@ function Settings() {
               onChange={(event) => setSelection(event.target.value)}
               disabled={unavailable}
             >
-              <option value="">Automatic idle</option>
+              <option value="">Automatic routine</option>
               {previewClips.map((id) => (
                 <option value={id} key={id}>
                   {id.replaceAll("_", " ")}
@@ -250,8 +272,8 @@ function Settings() {
             {playing
               ? `Selected: ${playing.replaceAll("_", " ")}`
               : state?.visible
-                ? "Automatic idle running"
-                : "Automatic idle when shown"}
+                ? "Automatic routine running"
+                : "Automatic routine when shown"}
           </p>
         </section>
       )}

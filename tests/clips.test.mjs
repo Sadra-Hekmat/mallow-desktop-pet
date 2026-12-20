@@ -382,3 +382,13 @@ test("requires a looping idle_stand fallback for the renderer", (t) => {
   });
   assert.throws(() => validateClips(manifestPath), /idle_stand fallback/);
 });
+
+test("accepts a specifically allowed sleep.png sheet", (t) => {
+  const { directory, manifestPath } = fixture(t, {
+    editManifest(m) {
+      m.frames[0].image = "sleep.png";
+    },
+  });
+  copyFileSync(join(directory, "idle.png"), join(directory, "sleep.png"));
+  assert.equal(validateClips(manifestPath).frames[0].image, "sleep.png");
+});

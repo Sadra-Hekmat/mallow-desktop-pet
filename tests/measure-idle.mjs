@@ -13,7 +13,7 @@ const duration = 300000;
 let app;
 try {
   app = await electron.launch({
-    args: [".", "--user-data-dir=" + profile],
+    args: [".", "--user-data-dir=" + profile, "--mallow-seed=42"],
     timeout: 30000,
   });
   const end = Date.now() + 15000;
@@ -44,6 +44,8 @@ try {
     const canvas = document.querySelector("canvas");
     const state = {
       clips: [],
+      primary: [],
+      moods: [],
       pivot: canvas.dataset.pivot,
       pivotChanged: false,
       idleReturns: 0,
@@ -55,29 +57,44 @@ try {
       if (canvas.dataset.pivot !== state.pivot) state.pivotChanged = true;
       const clip = canvas.dataset.clip;
       if (!state.clips.includes(clip)) state.clips.push(clip);
+      const primary = canvas.dataset.primary;
+      const mood = canvas.dataset.mood;
+      if (!state.primary.includes(primary)) state.primary.push(primary);
+      if (!state.moods.includes(mood)) state.moods.push(mood);
       if (clip === "idle_stand" && state.lastClip !== "idle_stand")
         state.idleReturns++;
       state.lastClip = clip;
     }).observe(canvas, { attributes: true });
   });
+  // Read behavior coverage through the main-process test connection on each
+  // sample, so an idle renderer debugger connection cannot lose the entire run.
   const sample = () =>
-    app.evaluate(({ app, BrowserWindow }) => ({
-      petVisible: BrowserWindow.getAllWindows()
-        .find((win) => win.webContents.getURL().endsWith("/pet.html"))
-        .isVisible(),
-      processes: app.getAppMetrics().map((metric) => ({
-        type: metric.type,
-        cpu: metric.cpu.percentCPUUsage,
-        workingSetKiB: metric.memory.workingSetSize,
-      })),
-    }));
+    app.evaluate(async ({ app, BrowserWindow }) => {
+      const win = BrowserWindow.getAllWindows().find((win) =>
+        win.webContents.getURL().endsWith("/pet.html"),
+      );
+      const animation = await win.webContents.executeJavaScript(
+        '({...window.idleEvidence, renderedFrames:Number(document.querySelector("canvas").dataset.renderCount)-window.idleEvidence.renderStart})',
+      );
+      return {
+        petVisible: win.isVisible(),
+        animation,
+        processes: app.getAppMetrics().map((metric) => ({
+          type: metric.type,
+          cpu: metric.cpu.percentCPUUsage,
+          workingSetKiB: metric.memory.workingSetSize,
+        })),
+      };
+    });
   await sample(); // prime CPU interval
   const started = performance.now();
   const observations = [];
+  let animation;
   for (let target = 15000; target <= duration; target += 15000) {
     await pause(Math.max(0, started + target - performance.now()));
     const measured = await sample();
     assert.equal(measured.petVisible, true);
+    animation = measured.animation;
     const cpu = measured.processes.reduce((sum, p) => sum + p.cpu, 0);
     const rss =
       measured.processes.reduce((sum, p) => sum + p.workingSetKiB, 0) / 1024;
@@ -86,28 +103,42 @@ try {
       cpuPercent: cpu,
       workingSetMiB: rss,
       processes: measured.processes,
+      animation: {
+        lastClip: animation.lastClip,
+        primary: animation.primary,
+        moods: animation.moods,
+        idleReturns: animation.idleReturns,
+        renderedFrames: animation.renderedFrames,
+      },
     });
+    await writeFile(
+      "dist/phase-3-idle-partial.json",
+      JSON.stringify({ animation, observations }, null, 2) + "\n",
+    );
     console.log(
       `Sample ${observations.length}/20: CPU ${cpu.toFixed(2)}%, summed working set ${rss.toFixed(1)} MiB`,
     );
   }
-  const animation = await pet.evaluate(() => ({
-    ...window.idleEvidence,
-    renderedFrames:
-      Number(document.querySelector("canvas").dataset.renderCount) -
-      window.idleEvidence.renderStart,
-  }));
   assert.equal(animation.pivotChanged, false);
-  assert.ok(animation.idleReturns >= 10);
+  assert.ok(animation.idleReturns >= 3);
   for (const clip of [
     "idle_stand",
-    "idle_blink",
-    "idle_ear_twitch_left",
-    "idle_ear_twitch_right",
-    "idle_clover_sway",
-    "idle_tail_flick",
+    "stand_to_sit",
+    "idle_sit",
+    "idle_look_around",
+    "sleep_breathe",
+    "wake_gentle",
+    "sit_to_stand",
   ])
-    assert.ok(animation.clips.includes(clip), "Idle sequence missed " + clip);
+    assert.ok(
+      animation.clips.includes(clip),
+      "Autonomous routine missed " + clip,
+    );
+  for (const primary of ["standing", "seated", "sleeping", "waking"])
+    assert.ok(
+      animation.primary.includes(primary),
+      "Missing primary " + primary,
+    );
   const result = {
     animation,
     date: new Date().toISOString(),
@@ -124,10 +155,11 @@ try {
     observations,
   };
   await writeFile(
-    "dist/phase-2-idle.json",
+    "dist/phase-3-idle.json",
     JSON.stringify(result, null, 2) + "\n",
   );
-  console.log("Five-minute idle measurement saved to dist/phase-2-idle.json.");
+  await rm("dist/phase-3-idle-partial.json", { force: true });
+  console.log("Five-minute idle measurement saved to dist/phase-3-idle.json.");
 } finally {
   if (app && app.process().exitCode === null) await app.close();
   await rm(profile, { recursive: true, force: true });

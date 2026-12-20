@@ -269,6 +269,126 @@
       "image": "motion.png",
       "x": 320,
       "y": 192
+    },
+    {
+      "id": "sleepy_yawn_01",
+      "image": "sleep.png",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "sleepy_yawn_02",
+      "image": "sleep.png",
+      "x": 64,
+      "y": 0
+    },
+    {
+      "id": "sleepy_yawn_03",
+      "image": "sleep.png",
+      "x": 128,
+      "y": 0
+    },
+    {
+      "id": "sleepy_yawn_04",
+      "image": "sleep.png",
+      "x": 192,
+      "y": 0
+    },
+    {
+      "id": "sleep_prepare_02",
+      "image": "sleep.png",
+      "x": 256,
+      "y": 0
+    },
+    {
+      "id": "sleep_prepare_03",
+      "image": "sleep.png",
+      "x": 320,
+      "y": 0
+    },
+    {
+      "id": "sleep_prepare_04",
+      "image": "sleep.png",
+      "x": 384,
+      "y": 0
+    },
+    {
+      "id": "sleep_prepare_05",
+      "image": "sleep.png",
+      "x": 448,
+      "y": 0
+    },
+    {
+      "id": "sleep_prepare_06",
+      "image": "sleep.png",
+      "x": 0,
+      "y": 64
+    },
+    {
+      "id": "sleep_curl_01",
+      "image": "sleep.png",
+      "x": 64,
+      "y": 64
+    },
+    {
+      "id": "sleep_curl_02",
+      "image": "sleep.png",
+      "x": 128,
+      "y": 64
+    },
+    {
+      "id": "sleep_breathe_01",
+      "image": "sleep.png",
+      "x": 192,
+      "y": 64
+    },
+    {
+      "id": "sleep_breathe_02",
+      "image": "sleep.png",
+      "x": 256,
+      "y": 64
+    },
+    {
+      "id": "wake_gentle_01",
+      "image": "sleep.png",
+      "x": 320,
+      "y": 64
+    },
+    {
+      "id": "wake_gentle_02",
+      "image": "sleep.png",
+      "x": 384,
+      "y": 64
+    },
+    {
+      "id": "wake_gentle_03",
+      "image": "sleep.png",
+      "x": 448,
+      "y": 64
+    },
+    {
+      "id": "wake_gentle_04",
+      "image": "sleep.png",
+      "x": 0,
+      "y": 128
+    },
+    {
+      "id": "wake_startled_01",
+      "image": "sleep.png",
+      "x": 64,
+      "y": 128
+    },
+    {
+      "id": "wake_startled_02",
+      "image": "sleep.png",
+      "x": 128,
+      "y": 128
+    },
+    {
+      "id": "wake_startled_03",
+      "image": "sleep.png",
+      "x": 192,
+      "y": 128
     }
   ],
   "clips": [
@@ -754,6 +874,199 @@
         4
       ],
       "next": null
+    },
+    {
+      "id": "sleepy_yawn",
+      "loop": false,
+      "frames": [
+        {
+          "id": "idle_sit_00",
+          "durationMs": 215
+        },
+        {
+          "id": "sleepy_yawn_01",
+          "durationMs": 215
+        },
+        {
+          "id": "sleepy_yawn_02",
+          "durationMs": 214
+        },
+        {
+          "id": "sleepy_yawn_03",
+          "durationMs": 214
+        },
+        {
+          "id": "sleepy_yawn_04",
+          "durationMs": 214
+        },
+        {
+          "id": "sleepy_yawn_01",
+          "durationMs": 214
+        },
+        {
+          "id": "idle_sit_00",
+          "durationMs": 214
+        }
+      ],
+      "safeAfter": [
+        6
+      ],
+      "next": "sleep_prepare"
+    },
+    {
+      "id": "sleep_prepare",
+      "loop": false,
+      "frames": [
+        {
+          "id": "idle_sit_00",
+          "durationMs": 258
+        },
+        {
+          "id": "sleepy_yawn_01",
+          "durationMs": 257
+        },
+        {
+          "id": "sleep_prepare_02",
+          "durationMs": 257
+        },
+        {
+          "id": "sleep_prepare_03",
+          "durationMs": 257
+        },
+        {
+          "id": "sleep_prepare_04",
+          "durationMs": 257
+        },
+        {
+          "id": "sleep_prepare_05",
+          "durationMs": 257
+        },
+        {
+          "id": "sleep_prepare_06",
+          "durationMs": 257
+        }
+      ],
+      "safeAfter": [
+        6
+      ],
+      "next": "sleep_curl"
+    },
+    {
+      "id": "sleep_curl",
+      "loop": false,
+      "frames": [
+        {
+          "id": "sleep_prepare_06",
+          "durationMs": 267
+        },
+        {
+          "id": "sleep_curl_01",
+          "durationMs": 267
+        },
+        {
+          "id": "sleep_curl_02",
+          "durationMs": 266
+        }
+      ],
+      "safeAfter": [
+        2
+      ],
+      "next": "sleep_breathe"
+    },
+    {
+      "id": "sleep_breathe",
+      "loop": true,
+      "frames": [
+        {
+          "id": "sleep_curl_02",
+          "durationMs": 600
+        },
+        {
+          "id": "sleep_breathe_01",
+          "durationMs": 600
+        },
+        {
+          "id": "sleep_breathe_02",
+          "durationMs": 600
+        },
+        {
+          "id": "sleep_breathe_01",
+          "durationMs": 600
+        }
+      ],
+      "safeAfter": [
+        0,
+        3
+      ],
+      "next": null
+    },
+    {
+      "id": "wake_gentle",
+      "loop": false,
+      "frames": [
+        {
+          "id": "sleep_curl_02",
+          "durationMs": 315
+        },
+        {
+          "id": "wake_gentle_01",
+          "durationMs": 315
+        },
+        {
+          "id": "wake_gentle_02",
+          "durationMs": 314
+        },
+        {
+          "id": "wake_gentle_03",
+          "durationMs": 314
+        },
+        {
+          "id": "wake_gentle_04",
+          "durationMs": 314
+        },
+        {
+          "id": "sleepy_yawn_01",
+          "durationMs": 314
+        },
+        {
+          "id": "idle_sit_00",
+          "durationMs": 314
+        }
+      ],
+      "safeAfter": [
+        6
+      ],
+      "next": "idle_sit"
+    },
+    {
+      "id": "wake_startled",
+      "loop": false,
+      "frames": [
+        {
+          "id": "sleep_curl_02",
+          "durationMs": 200
+        },
+        {
+          "id": "wake_startled_01",
+          "durationMs": 200
+        },
+        {
+          "id": "wake_startled_02",
+          "durationMs": 200
+        },
+        {
+          "id": "wake_startled_03",
+          "durationMs": 200
+        },
+        {
+          "id": "idle_sit_00",
+          "durationMs": 200
+        }
+      ],
+      "safeAfter": [
+        4
+      ],
+      "next": "idle_sit"
     }
   ]
 }

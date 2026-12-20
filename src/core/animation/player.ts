@@ -193,6 +193,20 @@ export class AnimationPlayer {
     return this.snapshot(completed);
   }
 
+  cancelPending(): void {
+    this.pending = null;
+  }
+
+  // A system suspend can prevent the renderer from observing the pause event.
+  // Resume from the existing frame without processing elapsed wall-clock time.
+  rebaseClock(nowMs: number): AnimationSnapshot {
+    if (!Number.isFinite(nowMs) || nowMs < this.nowMs) {
+      throw new RangeError("Clock time must increase monotonically");
+    }
+    this.nowMs = nowMs;
+    return this.snapshot([]);
+  }
+
   pause(nowMs: number): AnimationSnapshot {
     const { completed } = this.advance(nowMs);
     this.paused = true;

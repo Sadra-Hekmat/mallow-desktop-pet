@@ -11,14 +11,15 @@ Node 24, npm, TypeScript, Electron, Vite, PixiJS, React. Local only. `npm ci` th
 
 | Path | Purpose |
 |---|---|
-| `src/desktop/` | Main process, geometry, versioned corner placement, tray menu and IPC bridges |
+| `src/desktop/` | Main process, geometry, versioned corner/needs storage, power events, tray menu and IPC bridges |
 | `src/renderer/` | Local HTML, React controls, Pixi animation renderer, styles and bridge declarations |
 | `src/core/animation/` | Pure TypeScript clip registry and monotonic clock player |
-| `tests/` | Node atlas/clip/player/geometry/placement tests, Electron smoke and idle measurement |
+| `src/core/behavior/` | Pure bounded needs, mood hysteresis and seeded behavior scheduler |
+| `tests/` | Node atlas/clip/player/needs/behavior/storage/geometry tests, Electron smoke and idle measurement |
 | `assets/source/references/` | Five original design boards |
-| `assets/source/pixel-art/` | Editable master, idle and motion pixel artwork, atlas and proof generator |
+| `assets/source/pixel-art/` | Editable master, idle, motion and sleep pixel artwork, atlas and proof generator |
 | `assets/sprites/` | Approved master contract and three directional sprite PNGs |
-| `assets/atlases/` | Immutable three-pose master plus idle and motion clip atlas and manifest |
+| `assets/atlases/` | Immutable three-pose master plus idle, motion and sleep sheets and manifest |
 | `assets/desktop/` | Native tray icon copied into the renderer build |
 | `tools/` | Master and animation clip validation commands |
 | `docs/` | Current plan, report and Windows checklist |
@@ -33,8 +34,8 @@ Node 24, npm, TypeScript, Electron, Vite, PixiJS, React. Local only. `npm ci` th
 
 | Entry | Renderer | Native owner | Actions |
 |---|---|---|---|
-| `pet.html` | pet.ts | main.ts / pet-preload.ts | Animated click-through sprite with deterministic idle preview and debug bounds |
-| `settings.html` | settings.tsx | main.ts / preload.ts | Show/hide, corner placement, development-only animation/debug controls, quit |
+| `pet.html` | pet.ts | main.ts / pet-preload.ts | Animated click-through sprite with autonomous behavior, sleep/wake and debug preview |
+| `settings.html` | settings.tsx | main.ts / preload.ts | Mood/activity status, show/hide, corner placement, development-only animation/debug controls, quit |
 
 ## Standing orders
 

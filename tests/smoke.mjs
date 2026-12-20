@@ -12,7 +12,7 @@ const trayModule = resolve("dist/desktop/tray-menu.js");
 
 async function launch() {
   const app = await electron.launch({
-    args: [".", "--user-data-dir=" + profile],
+    args: [".", "--user-data-dir=" + profile, "--mallow-seed=42"],
     timeout: 30000,
   });
   const errors = [];
@@ -106,7 +106,7 @@ async function quitByTray(app) {
   assert.equal(code, 0);
 }
 
-async function verifyAnimations(pet, settings) {
+async function verifyAnimations(app, pet, settings) {
   const manifest = JSON.parse(
     await readFile("assets/atlases/clips.json", "utf8"),
   );
@@ -180,24 +180,13 @@ async function verifyAnimations(pet, settings) {
   }
   await selector.selectOption("");
   await settings.getByRole("button", { name: "Play", exact: true }).click();
-  await pet.locator('canvas[data-clip="idle_stand"]').waitFor();
-  await pet.evaluate(() => {
-    window.animationTrace.length = 0;
-  });
-  await pet.waitForFunction(
-    () => window.animationTrace.some((item) => item.clip === "idle_blink"),
-    undefined,
-    { timeout: 10000 },
-  );
+  await pet.locator('canvas[data-behavior-mode="automatic"]').waitFor();
   await pet.waitForFunction(
     () =>
-      window.animationTrace.some(
-        (item, index, trace) =>
-          item.clip === "idle_stand" &&
-          trace.slice(0, index).some((prior) => prior.clip === "idle_blink"),
-      ),
+      document.querySelector("canvas").dataset.primary === "seated" ||
+      document.querySelector("canvas").dataset.primary === "standing",
     undefined,
-    { timeout: 10000 },
+    { timeout: 15000 },
   );
   await settings
     .locator(".preview-setting")
@@ -224,6 +213,35 @@ async function verifyAnimations(pet, settings) {
       Number(previous),
     count,
     { timeout: 5000 },
+  );
+  await app.evaluate(({ powerMonitor }) => powerMonitor.emit("suspend"));
+  await pet.waitForFunction(
+    () => document.querySelector("canvas").dataset.paused === "true",
+  );
+  const pausedCount = await canvas.getAttribute("data-render-count");
+  const needsBefore = await pet.evaluate(
+    async () => (await window.petRuntime.getState()).needs,
+  );
+  await pause(1200);
+  assert.equal(await canvas.getAttribute("data-render-count"), pausedCount);
+  assert.deepEqual(
+    await pet.evaluate(async () => (await window.petRuntime.getState()).needs),
+    needsBefore,
+  );
+  await app.evaluate(({ powerMonitor }) => powerMonitor.emit("resume"));
+  await pet.waitForFunction(
+    () => document.querySelector("canvas").dataset.paused === "false",
+  );
+  assert.equal(
+    await pet.evaluate(async () => {
+      try {
+        await window.petRuntime.reportNeeds(null, "standing", "content");
+        return false;
+      } catch {
+        return true;
+      }
+    }),
+    true,
   );
   console.log(
     "PASS: every clip and frame selected, fixed pivot, idle returns and hidden timer pause.",
@@ -337,14 +355,26 @@ try {
     ),
     true,
   );
-  await verifyAnimations(pet, settings);
+  await verifyAnimations(app, pet, settings);
   assert.deepEqual(run.errors, []);
   await quitByTray(app);
+  const savedNeeds = JSON.parse(
+    await readFile(join(profile, "needs.json"), "utf8"),
+  );
+  assert.equal(savedNeeds.version, 1);
+  assert.equal(Object.keys(savedNeeds.needs).length, 7);
+  for (const value of Object.values(savedNeeds.needs))
+    assert.ok(Number.isFinite(value) && value >= 0 && value <= 100);
 
   run = await launch();
   app = run.app;
   ({ pet, settings } = await windows(app));
   await verifyCorner(app, "bottom-left");
+  const restored = await pet.evaluate(
+    async () => (await window.petRuntime.getState()).needs,
+  );
+  assert.ok(Math.abs(restored.sleepiness - savedNeeds.needs.sleepiness) < 4);
+  assert.ok(Math.abs(restored.energy - savedNeeds.needs.energy) < 4);
   await settings.getByRole("button", { name: "Bottom right" }).click();
   await settings
     .getByRole("button", { name: "Bottom right" })

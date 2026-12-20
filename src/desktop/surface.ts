@@ -3,6 +3,8 @@ export type CompanionState = {
   corner: Corner;
   visible: boolean;
   outline: boolean;
+  mood: string;
+  activity: string;
 };
 
 export function surfaceBounds(

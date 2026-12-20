@@ -153,3 +153,23 @@ test("latest request at the exact safe boundary replaces an older pending reques
   assert.deepEqual(snapshot.completed, []);
   assert.equal(snapshot.nextChangeMs, 400);
 });
+
+test("rebasing the clock after a system resume preserves the current frame and pending request", () => {
+  const player = new AnimationPlayer(clips, "idle", 0);
+  player.request("blink", 50);
+  const resumed = player.rebaseClock(60 * 60 * 1000);
+  assert.equal(resumed.frameId, "idle_0");
+  assert.deepEqual(resumed.completed, []);
+  assert.equal(resumed.nextChangeMs, 60 * 60 * 1000 + 50);
+  assert.equal(player.advance(60 * 60 * 1000 + 250).frameId, "blink_0");
+});
+
+test("returning to automatic mode cancels an unstarted preview without changing the current frame", () => {
+  const player = new AnimationPlayer(clips, "idle", 0);
+  player.request("blink", 50);
+  player.cancelPending();
+  const after = player.advance(300);
+  assert.equal(after.clipId, "idle");
+  assert.equal(after.frameId, "idle_2");
+  assert.deepEqual(after.completed, []);
+});

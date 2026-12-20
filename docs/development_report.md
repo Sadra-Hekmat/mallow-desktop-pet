@@ -2,9 +2,9 @@
 
 ## Where we are · 20 December 2026
 
-**Phase 2 passed locally.** Mallow now animates locally on macOS, with 15 validated clips, a deterministic idle preview and a clock-driven player. The full automated animation test passed. The five-minute animated-idle run covered all six idle behaviors and returned to standing 65 times. Native OS click-through and real tray interaction from Phase 1, plus Windows verification, remain open.
+**Phase 3 passed locally.** Mallow now chooses her own quiet actions, sits, looks around, gets sleepy, curls up and wakes. Her local needs persist between sessions. The 30-minute deterministic replay and live 21-clip smoke passed. The five-minute autonomous observation passed, covering awake, sit, look, sleep and wake. Phase 1 physical native input and tray checks, plus Windows verification, remain open.
 
-[Idle animation preview](evidence/phase-2-idle-preview.gif) · [Motion preview](evidence/phase-2-motion-preview.gif) · [Animation selector](evidence/phase-2-selector.png) · [Developer guide](../DEV.md) · [Plan](plan.md) · [Windows checks](windows-checks.md)
+[Sleep and wake preview](evidence/phase-3-sleep-preview.gif) · [Settings with mood/activity](evidence/phase-3-settings.png) · [Developer guide](../DEV.md) · [Plan](plan.md) · [Windows checks](windows-checks.md)
 
 | Milestone | Status | What you can see |
 |---|---|---|
@@ -12,8 +12,8 @@
 | 0 · Foundation | Passed locally | Two desktop windows, a working outline toggle and Quit |
 | 1 · Static pet | Implemented, automated checks pass | Approved front/side art, sharp native sprite, tray, corner restoration; manual OS check open |
 | 2 · Animation player | Implemented, live clip test passed | Breathing, blinking, ear/tail/clover movements, sitting, looking, walking in place and turning |
-| 3 · Autonomous routine | Next | Needs, moods, sleep, wake and varied behavior |
-| 4–7 · Movement and interaction | Planned | Walking, pouncing, clicks, kisses, belly rubs and peeking |
+| 3 · Autonomous routine | Passed locally | Needs, moods, random quiet routine, sleep/wake and persistence |
+| 4–7 · Movement and interaction | Phase 4 next | Walking, pouncing, clicks, kisses, belly rubs and peeking |
 | 8–9 · Content and adoption | Planned | English reminders, facts, naming and settings |
 | 10 · Windows release | Pending | A tested private package for her laptop |
 | Android companion | Later | Separate touch experience after Windows acceptance |
@@ -27,9 +27,9 @@
 
 ### Next three steps
 
-1. **P3.1a** Implement the bounded needs model and mood hysteresis in the pure core with fake-clock tests.
-2. **P3.1b** Add seeded behavior decisions, cooldowns and transitions, then verify a 30-minute deterministic replay.
-3. **P3.2a–P3.2c** Produce sleep and wake art, connect the autonomous scheduler and save/recover needs locally.
+1. **P4.1a** Build pure desktop work-area and horizontal walking geometry with negative-origin, small-display and scale fixtures.
+2. **P4.1b–P4.1c** Complete run and landing clips, implement target motion using the monotonic clock and bounded movement.
+3. **P4.2a–P4.2b** Wire native horizontal movement and recovery on display changes, with reset position and live smoke.
 
 Keep the manual click-through and real tray checks open. They require a graphical desktop with computer-use permission or a direct physical test. Repeat them on Windows before release.
 
@@ -195,3 +195,55 @@ The independent code review found that a request landing exactly on a safe one-s
 `npm run dev` opens the animated app; in development Settings offers Automatic idle or a single clip preview. `npm run smoke` uses temporary test profiles and exits. `npm run measure:idle` runs the five-minute performance and animation coverage check and writes `dist/phase-2-idle.json`. No new dependencies, online services or account changes. Three scoped workers delivered validator, core player and motion art. A separate read-only review identified the exact-boundary issue. The coordinator generated the remaining idle art, incorporated the review, integrated and verified the results.
 
 **Ready for P3.1a.** Phase 2 test plan passed locally, all P2 tasks are checked. Maintain the separate outstanding native OS input and Windows validation items.
+
+## Phase 3 · Autonomous behavior · 20 December 2026
+
+**Deliverable** — A quiet independent routine with bounded needs, mood hysteresis, genuine sleeping and waking, local saves and recovery.
+
+- [Sleep artwork 1×](evidence/phase-3-sleep-1x.png) · [3× contact sheet](evidence/phase-3-sleep-3x.png) · [Sleep and wake GIF](evidence/phase-3-sleep-preview.gif). The GIF shows the exact 64px artwork at desktop scale and compressed demonstration timing.
+- The six new clips use the original palette, connected alpha silhouette, transparent border, fixed (32,59) pivot and contact row 58. Approved master and Phase 2 sheet bytes remain unchanged. Sleep artwork uses compact hand-drawn pose sequences (7 yawn, 7 preparation, 3 settling, 4 breathing, 7 gentle wake, 5 startled wake). The durations align with the design's intended pace. The sleep_curl clip is a one-shot settling animation that flows to the sleep_breathe loop. The startled-wake clip is available for future interactions; autonomous wake uses the gentle one.
+- [Settings](evidence/phase-3-settings.png) displays actual reported mood/activity. Automatic routine is the default in all builds. Manual previews remain development-only and do not evolve needs.
+
+### Behavior rules
+
+| Need | Initial | Awake change per second | Sleeping change per second |
+|---|---:|---:|---:|
+| Energy | 85 | −0.30 | +1.00 |
+| Curiosity | 45 | −0.08 | 0 |
+| Affection | 30 | −0.025 | 0 |
+| Boredom | 10 | +0.18 | −0.35 |
+| Playfulness | 45 | +0.10 | 0 |
+| Sleepiness | 22 | +0.65 | −1.65 |
+| Annoyance | 0 | −0.35 | −0.50 |
+
+All fields remain in [0,100]. Mood changes use a five-second minimum and separate entry/exit thresholds. Priorities are sleepy (>75, exit 62), annoyed (>65, exit 52), affectionate (>70 and cursor nearby, exit 60), curious (>60, exit 50), playful (>70, exit 60), then content. The pure typed event API supports future click, cursor and pounce influences. Those input features are implemented in later phases.
+
+The scheduler selects optional blink, ear twitch, tail flick, clover sway, look and sit from available choices using a seeded generator and cooldowns. Standing rests 5–9s; seated rests 7–12s; optional actions have 15–30s cooldowns. Sleepiness above 75 takes precedence over optional idle. The scheduler requests sit, then yawn → prepare → settle → sleep breathing. Naps target 36–44s and wake at a safe boundary. Following wake, sit_to_stand restores the standing posture. Normal launches use a fresh random seed, with a development-only fixed seed for deterministic tests.
+
+### Storage and architecture
+
+The pure core lives in src/core/behavior. It receives timestamps and the actual animation clip/completions, issues at most one pending request and evaluates once per second. It never uses Electron, I/O or polling. The animation player applies safe frame boundaries; the renderer draws only changed frames. Hidden, manual-preview and system-suspended states pause needs evaluation. Hidden/suspended states pause frame rendering. On resume, the player rebases its clock, the core pauses/resumes without an unbounded catch-up, and optional decisions resume from the actual posture.
+
+The main process alone writes versioned needs.json under Electron userData. It validates seven finite numeric fields, clamps finite out-of-range values, rejects malformed schemas and maintains an atomic last-good .bak. A corrupt file is kept intact on load and copied to a uniquely named invalid archive before replacement. Interrupted temporary writes are ignored. The main process caches validated snapshots and flushes changed needs every 30 seconds, on hide/suspend and on quit. No cursor position, history or private activity is stored. The pet frame is the only authorized sender for reporting needs.
+
+### Verification evidence
+
+| Check | Evidence | Result |
+|---|---|---|
+| Clip/atlas generation | 21 clips, 115 frame references, 64 unique new cells plus 3 immutable master cells. Regenerated PNG/GIF hashes identical. FFmpeg decoded the 192×192, 44-frame sleep GIF | Pass |
+| npm run check | Lint, TypeScript, build and 86 unit tests | Pass |
+| 30-minute pure replay | Same seed 42 produces identical events; seed 43 differs. Independently counted 12 completed naps, 38.4–45.6s each, 23 sit/stand cycles and all optional action types. No overlapping primary states or cooldown violations | Pass |
+| Needs and storage | Clamping, hysteresis, typed influences, invalid schema, last-good backup, corrupted primary preserved, interrupted temp ignored, restart, bounded read | Pass |
+| Live native smoke | Every one of 21 clips and 115 frame positions through the selector, matching IDs and fixed pivot; automatic mode recovered from preview, hide stopped rendering, simulated suspend/resume paused both needs and frames, malformed needs report rejected, saved needs restored and existing tray/corner/quit checks passed | Pass on Mac |
+| Five-minute autonomous observation | [20 samples over 302 seconds](evidence/phase-3-idle.json); all five active primary states, content/sleepy moods, 15 observed clips, 17 returns to stand, 631 frame draws, fixed pivot | Pass on Mac |
+| Real OS input / Windows | Physical click-through and tray-menu interaction from P1 remain open; simulated power events do not substitute for actual Windows suspend/resume | Pending |
+
+### Performance observation
+
+A fresh test profile with seed 42, companion visible and Settings hidden, ran for 302 seconds. Average aggregate Electron CPU was 0.71%, peak sample 3.55%. The summed process working sets were 371.1 MiB first, 385.3 MiB peak and 378.0 MiB final. The summed value can double-count shared memory. The five-minute result does not establish long-term memory stability; repeat the longer Windows measurement during release. The first run collected all resource samples but its renderer debugger connection closed before final behavior collection. The retry gathered coverage through the main-process test connection on each sample, so all evidence was retained. No user profile was changed.
+
+### Operational notes
+
+`npm run dev` opens the autonomous pet. `npm run smoke` uses isolated profiles and tests all clips and recovery. `npm run measure:idle` runs the five-minute real-time observation with seed 42 and writes dist/phase-3-idle.json. No new dependencies or paid services. The three independent workers produced pure needs/scheduler, sleep artwork and the storage helper; the coordinator integrated the runtime and verified the app. Next phase is target-based horizontal desktop movement.
+
+**Ready for P4.1a.** Phase 3 test plan passed locally, all P3 tasks checked. Pending physical native input and actual Windows testing remain separate.

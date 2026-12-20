@@ -4,7 +4,7 @@
 
 Build an English desktop cat for one person. She names it on first launch. Deliver a private Windows app with cursor play, kisses, belly rubs, reminders and curated fun facts. Android is the next target after Windows acceptance. Website, cloud sync, arbitrary window tracking, a second desktop OS release and personal messages are outside this release.
 
-**Start here.** Read [the latest report](development_report.md) for what actually ran. Use [DEV.md](../DEV.md) for commands. This plan overrides [v1](../plan-v1.md) on scheduling and scope. Keep its useful design detail. Phase 0 passed locally. Phase 1 has approved master artwork, tray controls and restored corner placement on macOS. Phase 2 has 15 validated clips, a clock-driven animation player and a development-only preview. See the report for current evidence and the remaining native input check. Windows CI and the physical laptop are separate checks. Only her laptop is available for physical Windows testing.
+**Start here.** Read [the latest report](development_report.md) for what actually ran. Use [DEV.md](../DEV.md) for commands. This plan overrides [v1](../plan-v1.md) on scheduling and scope. Keep its useful design detail. Phase 0 passed locally. Phase 1 has approved master artwork, tray controls and restored corner placement on macOS. Phase 2 established the clock-driven player and development clip preview. Phase 3 extends it to 21 clips, needs-driven naps, autonomous idle behavior and versioned needs persistence. See the report for current evidence and the remaining native input check. Windows CI and the physical laptop are separate checks. Only her laptop is available for physical Windows testing.
 
 **How to execute.** Pick the next ID in the report. Work on one unchecked task at a time in order within its phase. Read the indicated source sections. Run the relevant test plus `npm run check` and `npm run smoke` for desktop changes. Add missing automated cases with the feature. Mark a task only when it works. Stop at failed checks or missing owner decisions, record evidence, then fix or ask. Report what changed, what passed, what remains and one next ID. S means one small change. M means a focused session with tests.
 
@@ -126,25 +126,25 @@ Build an English desktop cat for one person. She names it on first launch. Deliv
 
 **Tasks**
 
-- [ ] (S) **P3.1a** Implement a pure TypeScript needs model in `src/core/behavior/needs.ts` per v1 §9, with bounded values 0–100, default needs, deterministic 1-second updates and mood hysteresis. Accept elapsed time and typed events as inputs. Cover clamping, sleep recovery, reproducible updates and invalid saved values. Do not query Electron, DOM, mouse or files.
-- [ ] (M) **P3.1b** Implement seeded behavior selection and cooldowns in `src/core/behavior/scheduler.ts` per v1 §§8–10. Define the standing, seated, transition, sleeping, waking and hidden primary states with priorities, required clip IDs and safe transition rules. Select optional actions only at scheduled evaluation times. Test a 30-minute fake-clock replay with two identical seeds, no overlapping primary states and no unbounded backlog on resume.
-- [ ] (M) **P3.2a** Draw and export batch F of v1 §12 (sleepy_yawn, sleep_prepare, sleep_curl, sleep_breathe, wake_gentle, wake_startled). Use the master palette, binary alpha, fixed pivot and row 58 contact. Extend the clip packer, validator and Pixi sheet registry to a specifically allowed sleep.png. Verify sleep begins from the appropriate seated/standing pose and wake returns correctly. Add 1×/3× proofs.
-- [ ] (M) **P3.2b** Replace the development-only fixed idle sequence with the shared scheduler in the pet runtime. Consume player completion events exactly once. Route hide/show and sleep/resume through the scheduler and animation player, pausing timers while hidden and avoiding catch-up. Keep development clip selection for isolated playback. Verify autonomous sitting, looking, sleep and wake on a seeded fast-clock scenario and a five-minute real idle observation.
-- [ ] (M) **P3.2c** Persist needs with versioned local JSON under userData through a main-process-only writer. Validate every field, clamp valid finite values and fall back safely for malformed schemas without overwriting the failed file. Keep a last good copy, test interrupted write and restart, and do not store cursor or private activity history.
+- [x] (S) **P3.1a** Implement a pure TypeScript needs model in `src/core/behavior/needs.ts` per v1 §9, with bounded values 0–100, default needs, deterministic 1-second updates and mood hysteresis. Accept elapsed time and typed events as inputs. Cover clamping, sleep recovery, reproducible updates and invalid saved values. Do not query Electron, DOM, mouse or files.
+- [x] (M) **P3.1b** Implement seeded behavior selection and cooldowns in `src/core/behavior/scheduler.ts` per v1 §§8–10. Define the standing, seated, transition, sleeping, waking and hidden primary states with priorities, required clip IDs and safe transition rules. Select optional actions only at scheduled evaluation times. Test a 30-minute fake-clock replay with two identical seeds, no overlapping primary states and no unbounded backlog on resume.
+- [x] (M) **P3.2a** Draw and export batch F of v1 §12 (sleepy_yawn, sleep_prepare, sleep_curl, sleep_breathe, wake_gentle, wake_startled). Use the master palette, binary alpha, fixed pivot and row 58 contact. Extend the clip packer, validator and Pixi sheet registry to a specifically allowed sleep.png. Verify sleep begins from the appropriate seated/standing pose and wake returns correctly. Add 1×/3× proofs.
+- [x] (M) **P3.2b** Replace the development-only fixed idle sequence with the shared scheduler in the pet runtime. Consume player completion events exactly once. Route hide/show and sleep/resume through the scheduler and animation player, pausing timers while hidden and avoiding catch-up. Keep development clip selection for isolated playback. Verify autonomous sitting, looking, sleep and wake on a seeded fast-clock scenario and a five-minute real idle observation.
+- [x] (M) **P3.2c** Persist needs with versioned local JSON under userData through a main-process-only writer. Validate every field, clamp valid finite values and fall back safely for malformed schemas without overwriting the failed file. Keep a last good copy, test interrupted write and restart, and do not store cursor or private activity history.
 
 **Integration contract** — The pure core takes monotonic timestamps and typed events; it returns one current behavior and optional requested clip ID. The renderer owns the animation player and sends its completed clip IDs to the behavior core. Use the existing safe frame boundaries instead of overriding textures. The main process owns OS sleep/resume and local save events. The default routine must be quiet, with several seconds of rest between optional actions and sleepiness-driven naps. Document initial needs, rates, thresholds and cooldowns in the implementation tests.
 
-**Scalability notes** — One scheduler per pet. Cap elapsed-time catch-up on resume.
+**Scalability notes** — One scheduler per pet. Evaluate at most once per second, cap delayed needs updates at five seconds, pause while hidden/manual preview/suspended and rebase the animation clock after resume. Main caches snapshots and writes only when changed every 30 seconds or at hide/suspend/quit.
 
 **Security checklist**
 
-- [ ] (S) A08. Reject corrupt saves, preserve a backup and never replay an unlimited backlog.
+- [x] (S) A08. Reject corrupt saves, preserve a backup and never replay an unlimited backlog.
 
 **Definition of Done**
 
-- [ ] (S) Verify each P3 task and the security check.
-- [ ] (S) Pass the Phase 3 test plan.
-- [ ] (S) Record results and next task in `docs/development_report.md`.
+- [x] (S) Verify each P3 task and the security check.
+- [x] (S) Pass the Phase 3 test plan locally. See [autonomous observation](evidence/phase-3-idle.json) and replay evidence in the report.
+- [x] (S) Record results and next task in `docs/development_report.md`.
 
 ### Phase 4: Desktop movement
 
@@ -156,8 +156,13 @@ Build an English desktop cat for one person. She names it on first launch. Deliv
 
 **Tasks**
 
-- [ ] (M) **P4.1** Finish batch B. Use v1 §11 geometry to move the window in desktop units. Keep the sprite grounded and cap movement after long frames.
-- [ ] (M) **P4.2** Handle display add, removal and work-area changes in Electron. Re-clamp stored position, expose Reset position and test disconnected monitor recovery.
+- [ ] (S) **P4.1a** Implement pure movement geometry in `src/core/movement/geometry.ts` per v1 §11.2. Given a display work area, sprite-window size and margin, compute a legal horizontal range and walking baseline in desktop units. Keep the existing 24-DIP margin when it fits. Clamp both endpoints. Test negative origins, tiny displays, fractional scale fixtures and taskbar/dock work areas.
+- [ ] (M) **P4.1b** Produce the remaining batch B clips (run_left, run_right and land_soft), preserving the master pivot and palette. Extend the allowed sheet registry only if needed. Validate foreground bounds and use explicit airborne/contact rules for landing frames. Verify existing idle, walk and turn artwork remains unchanged.
+- [ ] (M) **P4.1c** Add a pure target-motion controller in `src/core/movement/controller.ts` with start/target desktop positions, speed (walk 30–50 DIP/s), facing, animation ID and monotonic timestamp. Cap elapsed motion after long delays, stop precisely at a target, handle interrupted or changed work areas and avoid overshoot. Fake-clock tests must cover both directions and cancellation.
+- [ ] (M) **P4.2a** Connect movement to the existing scheduler/player via typed requests and completion. Choose occasional horizontal walks from standing only, respect cooldowns and sleep transitions, play the correct turn clip first, then move the actual window through a narrow main-process adapter. Stop motion when hidden, paused, suspended, in debug preview or when the target is reached. The main process validates every proposed position and clamps to the active display's real work area.
+- [ ] (M) **P4.2b** Handle display-added/removed and work-area changes in Electron, preserving valid position or resetting to the preferred corner on an available display. Add Reset position in Settings and verify both directions, corner restoration, small/negative-origin/scale fixtures and safe fallback on display disconnect. Extend the live smoke and document real Windows checks separately.
+
+**P4 coordinate contract** — Window top-left and work-area bounds use Electron desktop-independent pixels. Renderer sprite cells and pivots remain unscaled pixel coordinates until layout. Keep the static fixed sprite pivot and the native walking surface consistent; changing orientation never changes the native window size. The trusted main process is the only owner of BrowserWindow position. The core is platform-independent and can propose only finite bounded coordinates.
 
 **Scalability notes** — One display adapter feeds pure geometry. Move only while changing position.
 

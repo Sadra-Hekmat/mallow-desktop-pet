@@ -3,6 +3,7 @@ import { Application, Texture, Rectangle, Sprite, Graphics } from "pixi.js";
 import masterImage from "../../assets/atlases/master.png?inline";
 import idleImage from "../../assets/atlases/idle.png?inline";
 import motionImage from "../../assets/atlases/motion.png?inline";
+import sleepImage from "../../assets/atlases/sleep.png?inline";
 import master from "../../assets/atlases/master.json";
 import manifest from "../../assets/atlases/clips.json";
 import {
@@ -11,16 +12,7 @@ import {
 } from "../core/animation/player";
 import "./pet.css";
 
-// Deterministic preview while the autonomous scheduler is being developed.
-const IDLE_SEQUENCE = [
-  "idle_blink",
-  "idle_ear_twitch_left",
-  "idle_blink",
-  "idle_clover_sway",
-  "idle_blink",
-  "idle_ear_twitch_right",
-  "idle_tail_flick",
-];
+import { BehaviorScheduler } from "../core/behavior/scheduler";
 
 async function loadSheet(url: string) {
   const image = new Image();
@@ -45,15 +37,17 @@ async function mountPet() {
     autoStart: false,
   });
   // Bundled data URLs preserve the local-page content policy and avoid fetch.
-  const [masterSheet, idleSheet, motionSheet] = await Promise.all([
+  const [masterSheet, idleSheet, motionSheet, sleepSheet] = await Promise.all([
     loadSheet(masterImage),
     loadSheet(idleImage),
     loadSheet(motionImage),
+    loadSheet(sleepImage),
   ]);
   const sheets = new Map([
     ["master.png", masterSheet],
     ["idle.png", idleSheet],
     ["motion.png", motionSheet],
+    ["sleep.png", sleepSheet],
   ]);
   const frames = new Map<string, Texture>();
   for (const frame of [
@@ -136,13 +130,19 @@ async function mountPet() {
     safeClip(state.previewClip),
     start,
   );
-  let snapshot = state.visible ? player.advance(start) : player.pause(start);
-  let timer: number | undefined;
-  let nextAutoAt = start + 3500;
-  let sequenceIndex = 0;
-  function autoEnabled() {
-    return state.development && state.previewClip === null && state.visible;
+  const scheduler = new BehaviorScheduler(state.seed, start, state.needs);
+  function running(runtime: PetRuntimeState) {
+    return runtime.visible && !runtime.suspended;
   }
+  function automatic(runtime: PetRuntimeState) {
+    return running(runtime) && runtime.previewClip === null;
+  }
+  scheduler.setPaused(!automatic(state), start);
+  let snapshot = running(state) ? player.advance(start) : player.pause(start);
+  let timer: number | undefined;
+  let nextEvaluation: number | null = null;
+  let lastTick = start;
+  let lastReported = "";
   function present(next: AnimationSnapshot) {
     snapshot = next;
     app.canvas.dataset.clip = next.clipId;
@@ -155,13 +155,46 @@ async function mountPet() {
       render();
     }
   }
+  function evaluateBehavior(next: AnimationSnapshot, now: number) {
+    let behavior = scheduler.step(now, next);
+    if (automatic(state) && behavior.requestClip) {
+      next = player.request(safeClip(behavior.requestClip), now);
+      behavior = scheduler.step(now, next);
+    }
+    present(next);
+    nextEvaluation = behavior.nextEvaluationMs;
+    app.canvas.dataset.behaviorMode = automatic(state)
+      ? "automatic"
+      : running(state)
+        ? "preview"
+        : "paused";
+    app.canvas.dataset.primary = behavior.primary;
+    app.canvas.dataset.mood = behavior.mood;
+    if (automatic(state)) {
+      const fingerprint = JSON.stringify([
+        behavior.needs,
+        behavior.primary,
+        behavior.mood,
+      ]);
+      if (fingerprint !== lastReported) {
+        lastReported = fingerprint;
+        void window.petRuntime
+          .reportNeeds(behavior.needs, behavior.primary, behavior.mood)
+          .catch(() => {
+            if (lastReported === fingerprint) lastReported = "";
+            console.warn("Could not report companion needs");
+          });
+      }
+    }
+  }
   function schedule() {
     if (timer !== undefined) window.clearTimeout(timer);
     timer = undefined;
     if (snapshot.paused) return;
-    let due = snapshot.nextChangeMs ?? Infinity;
-    if (autoEnabled() && snapshot.clipId === "idle_stand")
-      due = Math.min(due, nextAutoAt);
+    const due = Math.min(
+      snapshot.nextChangeMs ?? Infinity,
+      nextEvaluation ?? Infinity,
+    );
     if (Number.isFinite(due))
       timer = window.setTimeout(
         tick,
@@ -170,27 +203,42 @@ async function mountPet() {
   }
   function tick() {
     const now = performance.now();
-    let next = player.advance(now);
-    if (autoEnabled() && next.clipId === "idle_stand" && now >= nextAutoAt) {
-      const clip = IDLE_SEQUENCE[sequenceIndex++ % IDLE_SEQUENCE.length];
-      next = player.request(safeClip(clip), now);
-      nextAutoAt = now + 4200 + (sequenceIndex % 3) * 400;
+    // A long gap can mean the host suspended before sending the OS event.
+    if (now - lastTick > 5000) {
+      player.rebaseClock(now);
+      scheduler.setPaused(true, now);
+      scheduler.setPaused(!automatic(state), now);
     }
-    present(next);
+    lastTick = now;
+    evaluateBehavior(player.advance(now), now);
     schedule();
   }
   function applyState(runtime: PetRuntimeState) {
     const now = performance.now();
-    if (runtime.visible !== state.visible) {
-      present(runtime.visible ? player.resume(now) : player.pause(now));
-      nextAutoAt = now + 3500;
+    let next: AnimationSnapshot;
+    if (
+      runtime.resumeRevision !== state.resumeRevision ||
+      (now - lastTick > 5000 && running(state))
+    ) {
+      player.rebaseClock(now);
+      scheduler.setPaused(true, now);
     }
+    if (!running(runtime)) {
+      next = player.pause(now);
+    } else if (!running(state)) {
+      next = player.resume(now);
+    } else next = player.advance(now);
+    scheduler.setPaused(!automatic(runtime), now);
     if (runtime.previewRevision !== state.previewRevision) {
-      present(player.request(safeClip(runtime.previewClip), now));
-      nextAutoAt = now + 3500;
-      sequenceIndex = 0;
+      if (runtime.previewClip === null) {
+        // Preserve the actual posture when leaving manual preview. The scheduler
+        // selects a valid transition; discard only the old queued request.
+        player.cancelPending();
+      } else next = player.request(safeClip(runtime.previewClip), now);
     }
     state = runtime;
+    lastTick = now;
+    evaluateBehavior(next, now);
     schedule();
   }
   // Take another snapshot after subscribing so window/tray changes during
@@ -223,7 +271,7 @@ async function mountPet() {
     { once: true },
   );
   layout();
-  present(snapshot);
+  evaluateBehavior(snapshot, performance.now());
   schedule();
 }
 

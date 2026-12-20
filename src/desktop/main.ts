@@ -2,11 +2,13 @@ import {
   app,
   BrowserWindow,
   ipcMain,
+  powerMonitor,
   screen,
   session,
   type IpcMainInvokeEvent,
 } from "electron";
 import { join } from "node:path";
+import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import {
@@ -17,6 +19,8 @@ import {
 } from "./surface";
 import { loadCorner, saveCorner } from "./placement";
 import { createCompanionTray } from "./tray-menu";
+import { loadNeeds, saveNeeds } from "./needs-store";
+import { decodeNeeds, type PetNeeds } from "../core/behavior/needs";
 
 function debug(event: string) {
   if (!app.isPackaged) console.info("[Mallow]", event);
@@ -46,6 +50,8 @@ async function start() {
     corner: loadCorner(placementPath),
     visible: true,
     outline: false,
+    mood: "content",
+    activity: "standing",
   };
   const development = !app.isPackaged;
   const previewClips: string[] = development
@@ -53,6 +59,30 @@ async function start() {
         readFileSync(join(__dirname, "../renderer/clip-index.json"), "utf8"),
       )
     : [];
+  const needsPath = join(app.getPath("userData"), "needs.json");
+  let needs: PetNeeds = loadNeeds(needsPath);
+  let savedFingerprint = JSON.stringify(needs);
+  let suspended = false;
+  let resumeRevision = 0;
+  const seedArg = development
+    ? app.commandLine.getSwitchValue("mallow-seed")
+    : "";
+  const fixedSeed = /^\d{1,10}$/.test(seedArg) ? Number(seedArg) : NaN;
+  const seed =
+    Number.isSafeInteger(fixedSeed) && fixedSeed <= 0xffffffff
+      ? fixedSeed
+      : randomBytes(4).readUInt32LE();
+  function flushNeeds() {
+    const fingerprint = JSON.stringify(needs);
+    if (fingerprint === savedFingerprint) return;
+    try {
+      saveNeeds(needsPath, needs);
+      savedFingerprint = fingerprint;
+    } catch (error) {
+      console.error("Could not save companion needs", (error as Error).name);
+    }
+  }
+  const saveTimer = setInterval(flushNeeds, 30_000);
   let previewClip: string | null = null;
   let previewRevision = 0;
   function runtimeState() {
@@ -61,6 +91,10 @@ async function start() {
       development,
       previewClip,
       previewRevision,
+      needs: { ...needs },
+      seed,
+      suspended,
+      resumeRevision,
     };
   }
   const isolated = {
@@ -117,16 +151,28 @@ async function start() {
     settings: showSettings,
     quit: () => app.quit(),
   });
+  function notifySettings() {
+    if (!settings.isDestroyed())
+      settings.webContents.send("companion:state", {
+        ...state,
+        activity:
+          !state.visible || suspended
+            ? "hidden"
+            : previewClip !== null
+              ? "preview"
+              : state.activity,
+      });
+  }
   function publish() {
     tray.refresh(state);
-    if (!settings.isDestroyed())
-      settings.webContents.send("companion:state", { ...state });
+    notifySettings();
   }
   function publishRuntime() {
     if (!pet.isDestroyed()) pet.webContents.send("pet:runtime", runtimeState());
   }
   function setVisibility(value: unknown) {
     state.visible = requireVisibility(value);
+    if (!state.visible) flushNeeds();
     publishRuntime();
     if (state.visible) {
       placePet();
@@ -140,6 +186,20 @@ async function start() {
   let quitting = false;
   app.on("before-quit", () => {
     quitting = true;
+    clearInterval(saveTimer);
+    flushNeeds();
+  });
+  powerMonitor.on("suspend", () => {
+    suspended = true;
+    flushNeeds();
+    publishRuntime();
+    notifySettings();
+  });
+  powerMonitor.on("resume", () => {
+    suspended = false;
+    resumeRevision += 1;
+    publishRuntime();
+    notifySettings();
   });
   app.on("will-quit", () => tray.destroy());
   settings.on("close", (event) => {
@@ -169,7 +229,7 @@ async function start() {
       throw new Error("Untrusted caller");
     }
   }
-  ipcMain.handle("pet:get-runtime", (event) => {
+  function authorizePet(event: IpcMainInvokeEvent) {
     if (
       event.sender !== pet.webContents ||
       event.senderFrame !== pet.webContents.mainFrame ||
@@ -177,8 +237,47 @@ async function start() {
     ) {
       throw new Error("Untrusted pet caller");
     }
+  }
+  ipcMain.handle("pet:get-runtime", (event) => {
+    authorizePet(event);
     return runtimeState();
   });
+  ipcMain.handle(
+    "pet:report-needs",
+    (event, value: unknown, activity: unknown, mood: unknown) => {
+      authorizePet(event);
+      const decoded = decodeNeeds(value);
+      if (
+        !decoded ||
+        typeof activity !== "string" ||
+        ![
+          "standing",
+          "seated",
+          "transition",
+          "sleeping",
+          "waking",
+          "hidden",
+        ].includes(activity) ||
+        typeof mood !== "string" ||
+        ![
+          "content",
+          "sleepy",
+          "annoyed",
+          "affectionate",
+          "curious",
+          "playful",
+        ].includes(mood)
+      ) {
+        throw new TypeError("Invalid behavior snapshot");
+      }
+      needs = decoded;
+      if (state.activity !== activity || state.mood !== mood) {
+        state.activity = activity;
+        state.mood = mood;
+        notifySettings();
+      }
+    },
+  );
   if (development) {
     ipcMain.handle("preview:get-clips", (event) => {
       authorize(event);
@@ -195,12 +294,21 @@ async function start() {
       previewClip = value;
       previewRevision += 1;
       publishRuntime();
+      notifySettings();
       return previewClip;
     });
   }
   ipcMain.handle("companion:get-state", (event) => {
     authorize(event);
-    return { ...state };
+    return {
+      ...state,
+      activity:
+        !state.visible || suspended
+          ? "hidden"
+          : previewClip !== null
+            ? "preview"
+            : state.activity,
+    };
   });
   if (development) {
     ipcMain.handle("pet:outline", (event, value: unknown) => {

@@ -12,7 +12,7 @@ import {
 
 const CELL = 64;
 const BASELINE = 58;
-const SHEETS = new Set(["idle.png", "motion.png"]);
+const SHEETS = new Set(["idle.png", "motion.png", "sleep.png"]);
 const PALETTE = new Set([
   0x533523, 0x89523a, 0xf3d7a6, 0xfff0cf, 0xd9ae7b, 0xc7764e, 0xe98e78,
   0xf2a17f, 0x55752f, 0x7fa43f, 0xaacb55, 0x6f6030, 0xb85c58, 0xe37c72,
@@ -80,7 +80,7 @@ function validateFrames(frames, master, directory) {
     ids.add(frame.id);
     requireCondition(
       SHEETS.has(frame.image),
-      "Unexpected image path; expected idle.png or motion.png",
+      "Unexpected image path; expected idle.png, motion.png or sleep.png",
     );
     requireCondition(
       [frame.x, frame.y].every(

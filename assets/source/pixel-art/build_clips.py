@@ -1,4 +1,4 @@
-"""Pack Phase 2 drawings into deterministic atlases and actual-scale previews."""
+"""Pack Phase 2–3 drawings into deterministic atlases and actual-scale previews."""
 import json
 import math
 from pathlib import Path
@@ -10,6 +10,7 @@ sys.dont_write_bytecode = True
 import neutral_front as art
 from idle_motion import FRONT, build_idle
 from posture_motion import LEFT, RIGHT, build_posture_motion
+from sleep_motion import build_sleep
 
 ROOT = art.ROOT
 PIXEL_COUNT = 64 * 64
@@ -32,6 +33,12 @@ TIMING = {
     "walk_right": (800, True, None),
     "turn_left": (400, False, None),
     "turn_right": (400, False, None),
+    "sleepy_yawn": (1500, False, "sleep_prepare"),
+    "sleep_prepare": (1800, False, "sleep_curl"),
+    "sleep_curl": (800, False, "sleep_breathe"),
+    "sleep_breathe": (2400, True, None),
+    "wake_gentle": (2200, False, "idle_sit"),
+    "wake_startled": (1000, False, "idle_sit"),
 }
 
 
@@ -133,12 +140,13 @@ def main():
             assert generated.read_bytes()==(ROOT/"assets/sprites"/source).read_bytes()
     idle=build_idle()
     motion=build_posture_motion()
-    clips={**idle,**motion}
+    sleep=build_sleep()
+    clips={**idle,**motion,**sleep}
     assert set(clips)==set(TIMING)
     known={tuple(pixels):name for name,pixels in masters.items()}
     new_frames=[]
     clip_records=[]
-    for group,image in [(idle,"idle.png"),(motion,"motion.png")]:
+    for group,image in [(idle,"idle.png"),(motion,"motion.png"),(sleep,"sleep.png")]:
         packed=[]
         for name,frames in group.items():
             references=[]
@@ -173,6 +181,11 @@ def main():
     gif_preview(clips, ["stand_to_sit","idle_sit","sit_to_stand","walk_left","walk_left",
                         "turn_right","walk_right","walk_right","turn_left"],
                 "phase-2-motion-preview.gif")
+    proof(sleep,1,"phase-3-sleep-1x.png")
+    proof(sleep,3,"phase-3-sleep-3x.png")
+    gif_preview(clips, ["stand_to_sit","sleepy_yawn","sleep_prepare","sleep_curl",
+                        "sleep_breathe","sleep_breathe","wake_gentle","sit_to_stand"],
+                "phase-3-sleep-preview.gif")
     print(f"{len(clip_records)} clips, {sum(len(c['frames']) for c in clip_records)} frame references, {len(new_frames)} unique new cells")
 
 

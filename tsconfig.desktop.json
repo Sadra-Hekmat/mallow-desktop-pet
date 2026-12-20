@@ -6,8 +6,8 @@
     "types": ["node"],
     "skipLibCheck": true,
     "noEmitOnError": true,
-    "outDir": "dist/desktop",
-    "rootDir": "src/desktop"
+    "outDir": "dist",
+    "rootDir": "src"
   },
   "include": ["src/desktop/**/*.ts"]
 }
