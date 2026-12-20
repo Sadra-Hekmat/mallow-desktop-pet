@@ -1,0 +1,254 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #49382c;
+  background: #fcf8f0;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 0;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 2px solid #55752f;
+  outline-offset: 3px;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 600px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 25px 24px 20px;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.brand-icon {
+  display: grid;
+  flex: 0 0 58px;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  background: #e7edd8;
+  border: 1px solid #d5dec1;
+  border-radius: 17px;
+}
+
+.clover {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+.settings-header h1 {
+  margin: 0;
+  color: #486031;
+  font-family: ui-serif, Georgia, serif;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.07;
+  letter-spacing: -0.035em;
+}
+
+.settings-header p {
+  margin: 5px 0 0;
+  color: #7d6a5a;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.introduction {
+  overflow: hidden;
+  background: #f8ead9;
+  border: 1px solid #eed9c1;
+  border-radius: 14px;
+}
+
+.intro-details {
+  padding: 16px 16px 13px;
+}
+
+.intro-details h2 {
+  margin: 0 0 7px;
+  color: #61452f;
+  font-family: ui-serif, Georgia, serif;
+  font-size: 19px;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.intro-details p,
+.naming-note,
+.setting-copy p {
+  margin: 0;
+  color: #685344;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.naming-note {
+  padding: 10px 16px;
+  background: #f3dfc7;
+  border-top: 1px solid #ead3b9;
+  font-size: 11px;
+}
+
+.surface-settings h2 {
+  margin: 0 0 9px;
+  color: #7b6e5f;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 15px;
+  background: #fffdf8;
+  border: 1px solid #ece1d3;
+  border-radius: 12px;
+}
+
+.setting-copy h3 {
+  margin: 0 0 5px;
+  color: #49382c;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.setting-copy p {
+  color: #7d6a5a;
+}
+
+.switch {
+  display: flex;
+  flex: 0 0 44px;
+  align-items: center;
+  width: 44px;
+  height: 27px;
+  padding: 3px;
+  background: #ded8ce;
+  border: 1px solid #cec7ba;
+  border-radius: 99px;
+  transition: background-color 140ms ease;
+}
+
+.switch-thumb {
+  display: block;
+  width: 19px;
+  height: 19px;
+  background: #fffdf8;
+  border: 1px solid #d6cdbd;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #49382c22;
+  transition: transform 140ms ease;
+}
+
+.switch[aria-checked="true"] {
+  background: #55752f;
+  border-color: #476527;
+}
+
+.switch[aria-checked="true"] .switch-thumb {
+  transform: translateX(17px);
+  border-color: #b6c5a1;
+}
+
+.error-message {
+  margin: 0;
+  padding: 10px 12px;
+  color: #8d3c27;
+  background: #f9e3da;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.settings-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid #ece1d3;
+}
+
+.quit-button {
+  min-height: 36px;
+  padding: 7px 15px;
+  color: #634936;
+  background: #fffdf8;
+  border: 1px solid #d9c6af;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.quit-button:hover:not(:disabled) {
+  background: #f8ead9;
+}
+
+@media (max-width: 380px), (max-height: 430px) {
+  .settings {
+    gap: 15px;
+    padding: 18px 18px 15px;
+  }
+
+  .brand-icon {
+    flex-basis: 50px;
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+  }
+
+  .clover {
+    width: 28px;
+    height: 28px;
+  }
+
+  .intro-details,
+  .setting-row {
+    padding: 12px 14px;
+  }
+
+  .naming-note {
+    padding: 8px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .switch-thumb {
+    transition: none;
+  }
+}

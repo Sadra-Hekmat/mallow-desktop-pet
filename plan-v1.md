@@ -1,3 +1,5 @@
+> Historical design reference. Use [the current development plan](docs/plan.md) for scope, order and acceptance criteria. Original specifications are in [docs/design](docs/design/) and artwork is in [assets/source/references](assets/source/references/).
+
 # Mallow — Desktop Creature Implementation Plan
 
 **Document version:** 1.0  

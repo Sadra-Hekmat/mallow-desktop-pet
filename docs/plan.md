@@ -1,0 +1,386 @@
+# Development Plan: Mallow
+
+## 1. Project Overview & Current State
+
+Build an English desktop cat for one person. She names it on first launch. Deliver a private Windows app with cursor play, kisses, belly rubs, reminders and curated fun facts. Android is the next target after Windows acceptance. Website, cloud sync, arbitrary window tracking, a second desktop OS release and personal messages are outside this release.
+
+**Start here.** Read [the latest report](development_report.md) for what actually ran. Use [DEV.md](../DEV.md) for commands. This plan overrides [v1](../plan-v1.md) on scheduling and scope. Keep its useful design detail. Phase 0 has a local shell with an empty pet surface. No production art exists yet. Windows CI and the physical laptop are separate checks. Only her laptop is available for physical Windows testing.
+
+**How to execute.** Pick the next ID in the report. Work on one unchecked task at a time in order within its phase. Read the indicated source sections. Run the relevant test plus `npm run check` and `npm run smoke` for desktop changes. Add missing automated cases with the feature. Mark a task only when it works. Stop at failed checks or missing owner decisions, record evidence, then fix or ask. Report what changed, what passed, what remains and one next ID. S means one small change. M means a focused session with tests.
+
+**Milestones.** Phases 0–1 deliver the first static pet and the v1 Sprint 1 controls. Phase 2 starts animation only after Sadra approves the master sprite. Phase 3 adds autonomous behavior. Phases 4–7 make it move and interact. Phases 8–9 complete content and adoption. Phase 10 is the gift release. V1 effort estimates exclude the expanded affection work and animation production.
+
+## 2. Architecture & Scalability Principles
+
+- Keep one npm project. Electron in `src/desktop` owns OS work. React settings and Pixi in `src/renderer` consume narrow, typed messages. Add pure TypeScript `src/core` for behavior and geometry, with injected time and randomness. No Electron, DOM or file imports in core. Android can reuse its rules and assets through a touch adapter.
+- Use [character design](design/full-character-spec-v1-Mallow.md) §§3–7 and 29 for appearance. Use [state list](design/animation-state-list-v1-Mallow.md) §§21–23 for transitions. Use v1 §12 batches A–G for sprite production plus Phase 6 affection. Screen edges are in scope. Real window geometry is deferred. Do not treat every reference pose as a release requirement.
+- Canonical IDs use `snake_case`. Commands and events must map to existing clips or explicit nonvisual actions. Keep original pixel coordinates, sprite pivots and desktop device-independent pixels distinct. Add atlas validation before animation work.
+- Store versioned local JSON under Electron userData. One main-process writer validates, writes a temporary file then replaces the prior file. Preserve the last good copy. No hosted services. Use capped queues, idle timers and local content.
+
+## 3. Security Principles
+
+- A01/A05. Only local packaged pages, no Node in renderers, sandbox and isolate them. Deny navigation, new windows and permissions by default. Allow IPC only from its intended top-level page. Validate types, sizes and allowed values before acting.
+- A03/A09. Treat names, facts and reminders as plain text. Never log text, screen contents, keys or cursor trails. No telemetry. No need for accounts or app secrets.
+- A06/A08. Pin dependencies with the lockfile. Review changes and run `npm audit` before packaging. Keep credentials and signing files outside Git. Record checks per platform. Never publish or contact the recipient as part of a build.
+
+## 4. Phases
+
+### Phase 0: Desktop foundation
+
+**Goal** — Make the smallest local app that can host Mallow.
+
+**MVP definition** — Settings opens alongside an empty, transparent pet window.
+
+**Test plan** — Run `npm ci`, `npm run check`, then `npm run smoke`. Expect two visible windows, one canvas, outline on/off and exit code 0. Check the screenshot in `dist/`. Record the OS.
+
+**Tasks**
+
+- [x] (S) **P0.1** Preserve original art and specs in Git. Ignore local secrets, generated files and dependencies. Put the reference PNGs under `assets/source/references` and specs under `docs/design`.
+- [x] (M) **P0.2** Build two local Vite entries and strict TypeScript Electron main and preload scripts. Open an unfocusable click-through surface and separate settings. Close both on quit.
+- [x] (M) **P0.3** Mount an idle transparent Pixi canvas. Wire the React outline switch and Quit to validated IPC. Log lifecycle events only.
+- [x] (S) **P0.4** Configure lint, format, unit tests, Playwright Electron smoke and a Windows CI workflow. Document local runs separately from remote results.
+
+**Scalability notes** — One build serves both windows. Keep preview diagnostics separate from future pet behavior.
+
+**Security checklist**
+
+- [x] (S) A01/A05. Verify sender checks, boolean rejection, sandbox, no renderer Node and no settings bridge on the pet.
+
+**Definition of Done**
+
+- [x] (S) Verify each P0 task and the security check.
+- [x] (S) Pass the Phase 0 test plan locally and record pending Windows validation.
+- [x] (S) Record results and next task in `docs/development_report.md`.
+
+### Phase 1: Approved art and static pet
+
+**Goal** — Complete v1 Sprint 1 with the first real sprite.
+
+**MVP definition** — A sharp 3× pet can move to either lower corner and survive restart.
+
+**Test plan** — Confirm a transparent, frameless window stays above an editor and passes background clicks through. Inspect the native and 3× sprite on checkerboard, light and dark. Run `node tools/validate-atlas.mjs assets/atlases/master.json` and expect exit 0. Move to each corner, restart after each move and verify restore. Hide, show and quit from the tray. Record idle CPU and memory over five minutes.
+
+**Tasks**
+
+- [ ] (S) **P1.1** Create a proposed transparent 64×64 neutral front PNG under `assets/sprites` from the references. Supply native and nearest-neighbor 3× proofs. Check ears, clovers, stripes and bud against character §3. Stop for Sadra’s approval.
+- [ ] (S) **P1.2** Record approval, palette, pixel pivot and ground line in `assets/sprites/master.md`. Export matching left and right PNGs. Check stripe order and highlight direction.
+- [ ] (M) **P1.3** Create the atlas described below. Build `tools/validate-atlas.mjs` per v1 §§12–13. Check transparent edges, grid, dimensions, unique IDs, pivots and bounds with invalid fixtures. Load the validated front in Pixi at 3× nearest filtering. Add debug anchor and body bounds.
+- [ ] (M) **P1.4** Add tray Show, Hide, Settings and Quit in Electron. Add two settings buttons for lower corners. Save a validated corner and safely restore it within the current work area. Update smoke for the new close behavior.
+
+**P1.3 atlas contract** — Place front, left and right in that order on a 192×64 transparent `assets/atlases/master.png`. Write `master.json` beside it with fields `version: 1`, `image: "master.png"`, `cell: 64` and a `frames` array. Each record contains `id` (idle_stand_front, idle_stand_left or idle_stand_right), integer `x` (0, 64 or 128), `y` (0), `pivot` ([x,y] in cell pixels from top left) and `baseline` (integer ground row from master.md). Require unique cells and IDs. Test fixtures must include one good sheet and failures for duplicates, missing poses, out-of-bounds pivots, unexpected image paths, partial edge alpha and drift from the approved ground row. Phase 2 clips reference these IDs. Convert pivots to normalized anchors at render time only.
+
+**Scalability notes** — Reuse an immutable master and one placement helper. Keep static rendering asleep until changed.
+
+**Security checklist**
+
+- [ ] (S) A08. Reject unknown atlas paths and malformed positions. Fall back to the primary work area.
+
+**Definition of Done**
+
+- [ ] (S) Verify each P1 task and the security check.
+- [ ] (S) Pass the Phase 1 test plan.
+- [ ] (S) Record results and next task in `docs/development_report.md`.
+
+### Phase 2: Animation player
+
+**Goal** — Make timing and transitions independently testable.
+
+**MVP definition** — A debug selector can play each completed clip. The idle demo runs five minutes.
+
+**Test plan** — Use a fake clock for loop, interrupt, finish-once and missing-ID tests. Select every clip. Leave the idle preview for five minutes and check it returns to neutral with no moving baseline.
+
+**Tasks**
+
+- [ ] (M) **P2.1** Produce v1 §12 batch A and the walk and turn cycles from B on the approved grid. Validate each export and record durations, loop and interrupt frames.
+- [ ] (M) **P2.2** Add a time-based player in `src/core` with completion events, safe interruptions and verified directional reuse. Test a delayed frame and a missing clip.
+- [ ] (S) **P2.3** Add a development-only clip selector and deterministic idle preview with blink, ear twitch and clover sway. Make smoke explicitly select a clip.
+
+**Scalability notes** — Cache textures once. Share the player between preview and autonomous behavior.
+
+**Security checklist**
+
+- [ ] (S) A05/A08. Reject unbounded timings and out-of-range frames. Remove debug controls from packaged builds.
+
+**Definition of Done**
+
+- [ ] (S) Verify each P2 task and the security check.
+- [ ] (S) Pass the Phase 2 test plan.
+- [ ] (S) Record results and next task in `docs/development_report.md`.
+
+### Phase 3: Autonomous behavior
+
+**Goal** — Give the cat a varied routine with quiet periods.
+
+**MVP definition** — Idle, sit, look, sleep and gentle wake run without manual triggers.
+
+**Test plan** — Replay a seeded 30-minute schedule twice. Expect identical events, cooldowns, no overlapping primary states and successful wake after sleep. Observe five minutes of real idle.
+
+**Tasks**
+
+- [ ] (M) **P3.1** Implement v1 §§8–10 priorities, bounded moods, cooldowns and transitions in core. Cover pause, interruption and recovery with a fake clock.
+- [ ] (M) **P3.2** Export and validate batch F. Connect the scheduler to the player. Save bounded mood state and recover quietly after suspend or invalid data.
+
+**Scalability notes** — One scheduler per pet. Cap elapsed-time catch-up on resume.
+
+**Security checklist**
+
+- [ ] (S) A08. Reject corrupt saves, preserve a backup and never replay an unlimited backlog.
+
+**Definition of Done**
+
+- [ ] (S) Verify each P3 task and the security check.
+- [ ] (S) Pass the Phase 3 test plan.
+- [ ] (S) Record results and next task in `docs/development_report.md`.
+
+### Phase 4: Desktop movement
+
+**Goal** — Walk along usable screen edges without getting lost.
+
+**MVP definition** — The pet walks, turns and rests inside the active display.
+
+**Test plan** — Test left and right turns, small work areas, negative monitor origins, 100/125/150% scale fixtures and removal of the selected display. Verify reset returns the pet to a visible corner.
+
+**Tasks**
+
+- [ ] (M) **P4.1** Finish batch B. Use v1 §11 geometry to move the window in desktop units. Keep the sprite grounded and cap movement after long frames.
+- [ ] (M) **P4.2** Handle display add, removal and work-area changes in Electron. Re-clamp stored position, expose Reset position and test disconnected monitor recovery.
+
+**Scalability notes** — One display adapter feeds pure geometry. Move only while changing position.
+
+**Security checklist**
+
+- [ ] (S) A01. Accept only known displays and bounded coordinates from settings.
+
+**Definition of Done**
+
+- [ ] (S) Verify each P4 task and the security check.
+- [ ] (S) Pass the Phase 4 test plan.
+- [ ] (S) Record results and next task in `docs/development_report.md`.
+
+### Phase 5: Cursor play
+
+**Goal** — Bring the clover wiggle and pounce to life.
+
+**MVP definition** — The pet notices a nearby pointer, crouches, wiggles, pounces and recovers.
+
+**Test plan** — Replay hit and miss paths with a simulated pointer. Disable play and enable focus mode separately. Expect no chase or pointer sampling in either case. Check cooldown and free cursor movement.
+
+**Tasks**
+
+- [ ] (M) **P5.1** Validate batch C and implement v1 §§11.3 and 14 coordinate conversion and nearby target selection. Never move or capture the user’s pointer.
+- [ ] (M) **P5.2** Add opt-out, focus and recent-activity suppression. Use an OS idle signal conservatively when typing cannot be identified. Pause sampling while hidden. Test recovery and cooldown.
+
+**Scalability notes** — Throttle pointer reads to activity and expose only a relative target to core.
+
+**Security checklist**
+
+- [ ] (S) A09. No key hooks or stored pointer history. Verify focus mode stops observation.
+
+**Definition of Done**
+
+- [ ] (S) Verify each P5 task and the security check.
+- [ ] (S) Pass the Phase 5 test plan.
+- [ ] (S) Record results and next task in `docs/development_report.md`.
+
+### Phase 6: Clicks, kisses and belly rubs
+
+**Goal** — Make affection part of the Windows gift.
+
+**MVP definition** — She can click the pet, receive a kiss and rub its belly during an invitation. Transparent pixels pass clicks through.
+
+**Test plan** — Click the body and surrounding padding over a text editor. Only the body reacts. Test repeated clicks and recovery. Force a kiss, then a belly invitation. Stroke inside and outside the belly, leave mid-rub and verify return to idle. Test pause during each.
+
+**Tasks**
+
+- [ ] (M) **P6.1** Produce batch D and implement v1 §14 body hit regions, single and repeated click reactions. Restore click-through on exit, pause and hide. Cover missed clicks and annoyance recovery.
+- [ ] (M) **P6.2** Validate the state list’s kiss_notice through kiss_recover clips including both trotting directions. Trigger the approach after a calm hover with cooldown and a small heart at contact. Add a deterministic test trigger.
+- [ ] (M) **P6.3** Implement belly_invite_notice through belly_roll_away from the state list. Only accept strokes in the exposed belly region during invitation. Test happy purr, overstimulation, timeout and interruption.
+
+**Scalability notes** — Share typed hit regions and gesture events with a future touch adapter.
+
+**Security checklist**
+
+- [ ] (S) A01. Release input immediately when hidden. Never trap clicks, move the cursor or steal focus.
+
+**Definition of Done**
+
+- [ ] (S) Verify each P6 task and the security check.
+- [ ] (S) Pass the Phase 6 test plan.
+- [ ] (S) Record results and next task in `docs/development_report.md`.
+
+### Phase 7: Edge behavior
+
+**Goal** — Let the cat peek from the desktop and rest in corners.
+
+**MVP definition** — Left, right and bottom peeks show clover, ears then eyes. The cat can retreat and return.
+
+**Test plan** — Trigger all three peeks, cancel one, disconnect a simulated display during retreat and use Reset position. Check a visible return and frequency limit.
+
+**Tasks**
+
+- [ ] (M) **P7.1** Validate batch E. Add v1 §15 edge offsets, spawn, retreat and corner sit. Keep a safe visible recovery position for each display.
+- [ ] (S) **P7.2** Add peek cooldown and frequency controls. Use the same safe reset path for interruption and display changes.
+
+**Scalability notes** — Compute clipped poses from work-area geometry. Keep simulated hiding independent of other apps.
+
+**Security checklist**
+
+- [ ] (S) A01/A09. Do not enumerate, inspect or record other windows.
+
+**Definition of Done**
+
+- [ ] (S) Verify each P7 task and the security check.
+- [ ] (S) Pass the Phase 7 test plan.
+- [ ] (S) Record results and next task in `docs/development_report.md`.
+
+### Phase 8: Reminders and fun facts
+
+**Goal** — Deliver helpful English content offline.
+
+**MVP definition** — She can schedule one-time or daily reminders, snooze, dismiss or complete them and disable facts.
+
+**Test plan** — Advance a fake clock through restart, sleep, time-zone and daylight-saving changes. Check one delivery per occurrence, snooze timing and next daily occurrence. Disable facts and enable focus separately. Test the daily cap and a one-fact library offline.
+
+**Tasks**
+
+- [ ] (M) **P8.1** Implement v1 §16 local editor and scheduler. Persist local daily time, occurrence ID and actions. On resume offer at most one quiet overdue prompt. Test deduplication and invalid dates.
+- [ ] (M) **P8.2** Export batch G with the sign, wait, acknowledge and dismiss reactions. Map snooze to a tested return to idle. Render plain-text cards and accessible Done, Snooze and Dismiss buttons. Release input on close.
+- [ ] (M) **P8.3** Create a reviewed English JSON fact set with ID, category, short text and source per item. Add daily cap, category filter, recent history and an off switch per v1 §17. Suppress during focus, recent input or reminders.
+
+**Scalability notes** — Use one next-due timer, bounded history and local fixtures for time tests.
+
+**Security checklist**
+
+- [ ] (S) A03/A09. Bound text, escape markup, redact logs and keep personal content out of OS notifications by default.
+
+**Definition of Done**
+
+- [ ] (S) Verify each P8 task and the security check.
+- [ ] (S) Pass the Phase 8 test plan.
+- [ ] (S) Record results and next task in `docs/development_report.md`.
+
+### Phase 9: Adoption, settings and recovery
+
+**Goal** — Let her choose the name and control the pet.
+
+**MVP definition** — First launch offers a name. Restart restores it, behavior settings and a valid position.
+
+**Test plan** — Use a fresh profile. Enter blank, long, Unicode and markup-like names. Save a valid name, restart, rename, reset position and test pause, hide and quit. Corrupt a test copy and verify recovery without overwriting the original.
+
+**Tasks**
+
+- [ ] (M) **P9.1** Add English first-run naming and rename in React. Trim, reject empty and limit to 32 graphemes. Display the saved name consistently in UI, tray and cards. Preserve IDs and paths.
+- [ ] (M) **P9.2** Complete the v1 §18 controls including volume, scale, always-on-top, preferred monitor, play, content, focus, pause and opt-in launch at login. Test tray recovery when settings is closed.
+- [ ] (M) **P9.3** Version and migrate earlier local saves. Validate before applying, preserve failed files and restore the last good copy. Test interrupted writes, restart and uninstall choices.
+
+**Scalability notes** — Keep one settings schema shared by UI, tray and storage. Save only changed state.
+
+**Security checklist**
+
+- [ ] (S) A03/A08. Never use the chosen name as a path or code. Validate IPC and migrations with malformed fixtures.
+
+**Definition of Done**
+
+- [ ] (S) Verify each P9 task and the security check.
+- [ ] (S) Pass the Phase 9 test plan.
+- [ ] (S) Record results and next task in `docs/development_report.md`.
+
+### Phase 10: Windows release candidate
+
+**Goal** — Verify the full private gift on its target.
+
+**MVP definition** — A packaged Windows build passes the checklist below, with no developer tools required.
+
+**Test plan** — Repeat the v1 §4 ten-minute test plus naming, kisses and belly rubs. Run [Windows acceptance](windows-checks.md) on the target build. Record OS, build identifier and observations. A Mac pass or CI run cannot substitute for her laptop.
+
+**Tasks**
+
+- [ ] (M) **P10.1** Tune animations and sounds. Add mute and reduced motion. Record idle and active CPU, memory, wake behavior and responsiveness during a two-hour run. Investigate sustained idle CPU above 3% or continuous memory growth.
+- [ ] (M) **P10.2** Build a private Windows package for the confirmed architecture. Verify icons, offline startup, uninstall, update and rollback on a test profile. Record signing status, hash and any warnings. Do not bypass OS protections.
+- [ ] (M) **P10.3** Run the complete release checklist and record each pass, failure or untested item. Fix and rerun affected checks. Hold the gift release for missing physical validation.
+
+**Scalability notes** — Freeze the verified build and its save schema together. Plan Android touch and in-app behavior separately after acceptance.
+
+**Security checklist**
+
+- [ ] (S) A05/A06/A08. Review dependency findings and package contents. Exclude private data, debug actions and signing keys.
+
+**Definition of Done**
+
+- [ ] (S) Verify each P10 task and the security check.
+- [ ] (S) Pass the Phase 10 test plan.
+- [ ] (S) Record results and next task in `docs/development_report.md`.
+
+## 5. Development Report Template
+
+Append a dated entry for each phase. Keep the latest summary at the top. Use “Pending” when a check has not run.
+
+```markdown
+# Development Report
+
+## Project Snapshot
+
+- **Current phase:** [Phase number and name]
+- **Report date:** [YYYY-MM-DD]
+- **Branch/commit:** [Branch and commit SHA]
+- **Environment:** [Local, staging, or production]
+
+## Work Completed
+
+- [Describe each completed task and the resulting behavior.]
+
+## Architecture and Security Decisions
+
+- **Decision:** [What was decided]
+  - **Reason:** [Why this approach was chosen]
+  - **Tradeoff or debt:** [Known limitation, or "None"]
+  - **Follow-up:** [Future action, owner, and target phase]
+
+## Verification Evidence
+
+| Check | Command or steps | Expected result | Actual result | Status |
+|---|---|---|---|---|
+| [Test or acceptance check] | `[command or steps]` | [Expected] | [Observed] | Pass/Fail |
+
+## Deviations from Plan
+
+- **Planned:** [Original task or decision]
+- **Changed to:** [What was implemented instead]
+- **Reason:** [Why it changed]
+- **Impact:** [Effect on scope, security, scalability, schedule, or later phases]
+
+## Known Issues and Deliberate Debt
+
+| Issue or debt | Severity | User impact | Workaround | Required fix | Target phase |
+|---|---|---|---|---|---|
+| [Description] | Critical/High/Medium/Low | [Impact] | [If any] | [Action] | [Phase] |
+
+## Operational Notes
+
+- **Configuration or environment changes:** [New variables, services, migrations, or permissions]
+- **Deployment and rollback notes:** [How to deploy and reverse this phase safely]
+- **Monitoring or logs:** [Signals added and where to inspect them]
+
+## Next-Phase Readiness
+
+- [ ] Phase Definition of Done is satisfied.
+- [ ] All required tests and acceptance checks pass.
+- [ ] Security checklist is complete, with evidence recorded above.
+- [ ] Data migrations and rollback paths are tested where applicable.
+- [ ] Known issues are assigned a severity and target phase.
+- [ ] No unresolved blocker prevents the next phase.
+
+**Readiness decision:** Ready / Not ready
+
+**Blocking items:** [List blockers, or "None"]
+
+**Recommended next action:** [Single concrete action for the next session]
+```
+
+## 6. Final Production-Readiness Checklist (Pre-Launch)
+
+- [ ] (S) Check all P0–P10 items and the exact build hash against the Windows evidence. No untested critical path or open crash, data-loss or input-blocking defect.
+- [ ] (S) Verify an offline fresh install, repeat launch, sleep, restart and safe uninstall. Restore a backed-up profile with the previous build.
+- [ ] (S) Confirm permission, dependency and privacy reviews. Document local data removal, third-party notices, artwork and audio rights, and how to inspect redacted failures.
+- [ ] (S) Verify two-hour resource results, keyboard controls, reduced motion and mute. Confirm optional facts and reminders can be disabled.
+- [ ] (S) Keep release private. There is no domain, server, remote monitoring or account to deploy. Record the approved installer, OS and rollback location before handoff.
