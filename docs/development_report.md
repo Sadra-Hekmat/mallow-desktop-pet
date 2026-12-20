@@ -2,16 +2,16 @@
 
 ## Where we are · 20 December 2026
 
-**Phase 1 is in progress. P1.1 has a finished sprite proposal awaiting Sadra’s visual decision.** Phase 0 passed locally on macOS. The proposal is available for inspection at its actual desktop size. Integration and the Windows installer are still ahead.
+**Phase 1 implementation is complete.** The approved cat is visible as a static desktop pet on macOS, with left/right corner restoration and tray controls. All automated checks passed. The full Phase 1 manual sign-off remains open for OS click-through and physical tray menu use. Phase 2 animation work can proceed.
 
-[Review the 3× sprite](evidence/phase-1-neutral-front-3x.png) · [See the settings window](evidence/phase-0-settings.png) · [Run the app or hand off to Sol](../DEV.md) · [Follow the plan](plan.md) · [Windows checks](windows-checks.md)
+[See the actual pet window](evidence/phase-1-pet-window.png) · [Settings](evidence/phase-1-settings.png) · [Directional poses](evidence/phase-1-directional-3x.png) · [Developer guide](../DEV.md) · [Plan](plan.md) · [Windows checks](windows-checks.md)
 
 | Milestone | Status | What you can see |
 |---|---|---|
 | Character design | Reference material ready | One concept board, four pose sheets and two specifications |
 | 0 · Foundation | Passed locally | Two desktop windows, a working outline toggle and Quit |
-| 1 · Static pet | In progress | 64×64 neutral sprite drawn and checked, awaiting visual approval |
-| 2–3 · Animation and routine | Planned | Breathing, blinking, movement clips, rest and sleep |
+| 1 · Static pet | Implemented, automated checks pass | Approved front/side art, sharp native sprite, tray, corner restoration; manual OS check open |
+| 2–3 · Animation and routine | Phase 2 next | Breathing, blinking, movement clips, rest and sleep |
 | 4–7 · Movement and interaction | Planned | Walking, pouncing, clicks, kisses, belly rubs and peeking |
 | 8–9 · Content and adoption | Planned | English reminders, facts, naming and settings |
 | 10 · Windows release | Pending | A tested private package for her laptop |
@@ -26,9 +26,11 @@
 
 ### Next three steps
 
-1. **P1.1** Review the existing neutral-front proposal with Sadra. Revise it if requested, or record approval of the exact PNG. The artwork and technical proofs are ready.
-2. **P1.2** Record approved colors, pivot and baseline, then export left and right.
-3. **P1.3** Validate the sprite sheet, load it in the transparent window and check sharpness. P1.4 then adds tray controls, corner placement and restore.
+1. **P2.1a** Create the clip manifest and validator against the immutable master. Start with the one-frame standing clip and add invalid-fixture tests.
+2. **P2.1b–P2.1c** Draw and validate breathing, blink, ear twitch, tail flick and clover sway.
+3. **P2.1d–P2.3b** Finish posture/movement clips, implement the clock-driven player, add a debug selector and verify the deterministic idle demo.
+
+Keep the manual click-through and real tray checks open. They require a graphical desktop with computer-use permission or a direct physical test. Repeat them on Windows before release.
 
 ## Phase 0 · Desktop foundation
 
@@ -76,7 +78,7 @@ No credentials, app database migration, hosting or auto-start changes. Debug eve
 
 **Ready for P1.1.** All local Phase 0 checks passed. The next approval is for the proposed sprite. Windows release remains unverified. Keep this summary current and append later phase entries using [section 5 of the plan](plan.md).
 
-## Phase 1 · Static pet (in progress)
+## Phase 1 · Static pet
 
 ### P1.1 · Neutral-front proposal · 20 December 2026
 
@@ -94,10 +96,36 @@ The editable drawing is [neutral_front.py](../assets/source/pixel-art/neutral_fr
 | Native and enlarged proofs | Verified every pixel at 1×, 3× and 6× against the source, using integer nearest-neighbor enlargement |
 | Design review | Two ears, clovers, stripes, bud, cream fur and blush visible on all three backgrounds |
 | Application regression | npm run check passed (four tests), npm run smoke passed on Mac |
-| Owner visual approval | Pending |
+| Owner visual approval | Passed — Sadra approved the proposal in the conversation on 20 December 2026 |
 
 Candidate SHA-256: `563505c8eba300a52317dba25edde03a5574251262694e31b38f7b94c66cb635`.
 
-Provisional ground row is y=58, the lowest occupied pixel. Lock the palette, pivot and baseline only once the artwork is accepted.
+The ground row is y=58, the lowest occupied pixel. Following approval, the master pivot is (32,59) and the palette is recorded in master.md.
 
-**Next decision:** Sadra reviews the front sprite and approves it or requests corrections. The plan's P1.1 checkbox stays open until that decision. After approval, P1.2 produces left and right views, then P1.3 loads the atlas into the app.
+**P1.1 complete.** The approved PNG has remained byte-for-byte unchanged.
+
+### P1.2–P1.4 · Static desktop companion · 20 December 2026
+
+**Deliverable** — A 3× static sprite in a native transparent, click-through, always-on-top, non-focusable window, with separate Settings, working tray menu and local corner restore.
+
+- [Approved master contract](../assets/sprites/master.md), [atlas manifest](../assets/atlases/master.json) and [directional artwork proof](evidence/phase-1-directional-3x.png). Palette, pivot (32,59), baseline 58 and directional lighting are fixed. The approved front is untouched. The other poses and tray icon are reproducible from the artwork source.
+- [Pet render](evidence/phase-1-pet-window.png), [debug overlay](evidence/phase-1-pet-debug.png) and [Settings](evidence/phase-1-settings.png) captured from the actual application.
+- Atlas validator is part of the build. Pixi uses one decoded local texture with nearest-neighbor filtering and renders on setup, resize and debug changes. Sprite position uses the fixed pivot. Image is bundled as a data URL so the renderer needs no file or network requests.
+- Settings now selects either lower corner, toggles visibility and toggles the outline/anchor/body bounds. Closing Settings hides its window while the tray remains active. Quit explicitly closes the app. The native tray exposes Show, Hide, Settings and Quit. A single main process writes versioned placement data; unknown corner or malformed saved data falls back to bottom-right on the primary display.
+- One worker implemented the settings controls and one implemented the validator and its fixtures; the coordinator reviewed and integrated both. No dependency was added.
+
+| Check | Evidence | Result |
+|---|---|---|
+| Approved artwork preserved | RGBA cells compare exactly to pose PNGs. Both side silhouettes are connected. Regeneration produces identical hashes for poses, atlas, manifest and tray icon | Pass |
+| Atlas CLI | node tools/validate-atlas.mjs assets/atlases/master.json | Pass (three poses; 192×64; 64px cells; row 58) |
+| Renderer pixel scaling | 384×384 Retina screenshot, 6×6 physical blocks per source pixel (3× desktop units at 2× backing scale). All blocks flat, transparency mask exact and all 16 colors mapped one-to-one. The embedded display profile changes RGB encoding | Pass |
+| npm run check | Lint, TypeScript, Vite, 24 unit tests including 18 atlas cases, placement and registry checks | Pass |
+| npm run smoke | Actual native menu callbacks, debug on/off, settings visibility, corner moves, separate restarts for both corners, malformed placement fallback, bridge check, clean quit | Pass on Mac |
+| Five-minute idle measurement | [20 samples over 300s](evidence/phase-1-idle.json), average CPU 0.31%, peak 0.34%. Summed working set first 366.3 MiB, peak 366.9 MiB, last 253.4 MiB | Measured on Mac |
+| Native frameless always-on-top and background input | BrowserWindow configured frameless, non-focusable, ignore-mouse and always-on-top. Automated top/focus checks and settings interactions passed. Physical click-through test could not run because computer-use permission was unavailable | Manual check open |
+| Physical system tray/menu click | Menu creation and real menu callbacks exercised in main process; direct physical interaction unavailable | Manual check open |
+| Windows CI/physical Windows | Workflow present; no hosted or physical run | Pending |
+
+**Idle observation** — The visible static pet with Settings hidden averaged 0.31% CPU (Electron process metrics). The summed working sets dropped to 243.5 MiB at 60 seconds, then rose to 253.4 MiB by 300 seconds. This is a sum across Electron processes and can double-count shared memory. The five-minute run does not establish long-term memory stability. Repeat with animated idle in P2 and the longer physical Windows run in P10.
+
+**Deviation and readiness** — macOS moved the restored pet on the first show in an initial smoke run. Explicitly reapply the display-clamped bounds after showing the windows. The complete restart test passed on rerun. Physical interaction on the local Mac remains unverified. Phase 1 tasks and security checks are implemented, automated checks pass, and the next animation task P2.1a is ready. Phase 1's full test-plan checkbox stays open until the native click checks are observed; Windows release requires its own evidence.

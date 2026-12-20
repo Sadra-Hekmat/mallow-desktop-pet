@@ -1,0 +1,653 @@
+{
+  "date": "2026-12-20T01:55:47.737Z",
+  "platform": "darwin",
+  "arch": "x64",
+  "durationSeconds": 300,
+  "cpuMean": 0.3062667785129039,
+  "cpuMax": 0.344762992272536,
+  "workingSetFirstMiB": 366.328125,
+  "workingSetLastMiB": 253.4296875,
+  "workingSetMaxMiB": 366.90625,
+  "observations": [
+    {
+      "elapsedSeconds": 15,
+      "cpuPercent": 0.3292025297943312,
+      "workingSetMiB": 366.328125,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.038684162942129834,
+          "workingSetKiB": 117220
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.10001614907858943,
+          "workingSetKiB": 68400
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.0003603209654182516,
+          "workingSetKiB": 29492
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.1900123480471064,
+          "workingSetKiB": 80580
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.00012954876108729117,
+          "workingSetKiB": 79428
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 30,
+      "cpuPercent": 0.333967709635968,
+      "workingSetMiB": 366.90625,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.016548312372137663,
+          "workingSetKiB": 117104
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.10793956964106,
+          "workingSetKiB": 68400
+        },
+        {
+          "type": "Utility",
+          "cpu": 0,
+          "workingSetKiB": 29492
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.20947982762277037,
+          "workingSetKiB": 81288
+        },
+        {
+          "type": "Tab",
+          "cpu": 0,
+          "workingSetKiB": 79428
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 45,
+      "cpuPercent": 0.344762992272536,
+      "workingSetMiB": 364.59765625,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.0070643290174887035,
+          "workingSetKiB": 116344
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.11815871726611214,
+          "workingSetKiB": 68408
+        },
+        {
+          "type": "Utility",
+          "cpu": 0,
+          "workingSetKiB": 29492
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.21953994598893514,
+          "workingSetKiB": 79676
+        },
+        {
+          "type": "Tab",
+          "cpu": 0,
+          "workingSetKiB": 79428
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 60,
+      "cpuPercent": 0.25635437985373544,
+      "workingSetMiB": 243.5,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.008520143958805822,
+          "workingSetKiB": 84632
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.08640843914005022,
+          "workingSetKiB": 36436
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.0031823086407851008,
+          "workingSetKiB": 16584
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.15707673666348887,
+          "workingSetKiB": 58936
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.0011667514506054106,
+          "workingSetKiB": 52756
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 75,
+      "cpuPercent": 0.2788912487029715,
+      "workingSetMiB": 243.9296875,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.00412305983703081,
+          "workingSetKiB": 84656
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.09900821463702354,
+          "workingSetKiB": 36440
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.00033997624699287675,
+          "workingSetKiB": 16588
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.1750887720068483,
+          "workingSetKiB": 59256
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.00033122597507594115,
+          "workingSetKiB": 52844
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 90,
+      "cpuPercent": 0.30823694677251223,
+      "workingSetMiB": 244.375,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.0035656500978930752,
+          "workingSetKiB": 84696
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.11077040474602749,
+          "workingSetKiB": 36492
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.0001445931849490012,
+          "workingSetKiB": 16588
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.1937192128736358,
+          "workingSetKiB": 59620
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.0000370858700068418,
+          "workingSetKiB": 52844
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 105,
+      "cpuPercent": 0.3173161822631843,
+      "workingSetMiB": 245.01953125,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.005987836828842282,
+          "workingSetKiB": 84724
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.1128913813438804,
+          "workingSetKiB": 36492
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.00021208046317773167,
+          "workingSetKiB": 16588
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.19812363476802106,
+          "workingSetKiB": 60248
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.00010124885926285231,
+          "workingSetKiB": 52848
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 120,
+      "cpuPercent": 0.2988988392424113,
+      "workingSetMiB": 245.5,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.005681323478450321,
+          "workingSetKiB": 84768
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.10666288262352858,
+          "workingSetKiB": 36792
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.000180001872019469,
+          "workingSetKiB": 16588
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.18633921432077175,
+          "workingSetKiB": 60396
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.000035416947641117955,
+          "workingSetKiB": 52848
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 135,
+      "cpuPercent": 0.26546973510539373,
+      "workingSetMiB": 246.140625,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.0028076997250679097,
+          "workingSetKiB": 85000
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.09449626589574106,
+          "workingSetKiB": 36792
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.00023081500662180756,
+          "workingSetKiB": 16592
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.16786496009151272,
+          "workingSetKiB": 60816
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.0000699943864502067,
+          "workingSetKiB": 52848
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 150,
+      "cpuPercent": 0.2960024229595991,
+      "workingSetMiB": 248.7109375,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.001794680010345087,
+          "workingSetKiB": 85028
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.10225408639832645,
+          "workingSetKiB": 36792
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.00014035947485931065,
+          "workingSetKiB": 16592
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.19181329707606828,
+          "workingSetKiB": 63420
+        },
+        {
+          "type": "Tab",
+          "cpu": 0,
+          "workingSetKiB": 52848
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 165,
+      "cpuPercent": 0.31694250566675797,
+      "workingSetMiB": 249.12890625,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.0013756171935808534,
+          "workingSetKiB": 85044
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.11241831004778409,
+          "workingSetKiB": 36792
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.00018258200366391225,
+          "workingSetKiB": 16592
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.20296599642172908,
+          "workingSetKiB": 63832
+        },
+        {
+          "type": "Tab",
+          "cpu": 0,
+          "workingSetKiB": 52848
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 180,
+      "cpuPercent": 0.3248216559847351,
+      "workingSetMiB": 249.5625,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.0018937010162670459,
+          "workingSetKiB": 85064
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.11565212411718029,
+          "workingSetKiB": 36792
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.00021124467663414883,
+          "workingSetKiB": 16592
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.20706458617465365,
+          "workingSetKiB": 64256
+        },
+        {
+          "type": "Tab",
+          "cpu": 0,
+          "workingSetKiB": 52848
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 195,
+      "cpuPercent": 0.30933177816103463,
+      "workingSetMiB": 249.984375,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.002049363132278948,
+          "workingSetKiB": 85080
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.10904488444008344,
+          "workingSetKiB": 36792
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.00018585040679070384,
+          "workingSetKiB": 16592
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.19796083872126558,
+          "workingSetKiB": 64672
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.00009084146061600978,
+          "workingSetKiB": 52848
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 210,
+      "cpuPercent": 0.308865699285698,
+      "workingSetMiB": 250.4140625,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.001499579734341971,
+          "workingSetKiB": 85100
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.1086215290793965,
+          "workingSetKiB": 36792
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.00013083342927784814,
+          "workingSetKiB": 16592
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.1986137570426817,
+          "workingSetKiB": 65092
+        },
+        {
+          "type": "Tab",
+          "cpu": 0,
+          "workingSetKiB": 52848
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 225,
+      "cpuPercent": 0.2805064244388443,
+      "workingSetMiB": 250.85546875,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.00142871285346581,
+          "workingSetKiB": 85116
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.09835958499987434,
+          "workingSetKiB": 36792
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.00017916229510666606,
+          "workingSetKiB": 16592
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.1805389642903975,
+          "workingSetKiB": 65528
+        },
+        {
+          "type": "Tab",
+          "cpu": 0,
+          "workingSetKiB": 52848
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 240,
+      "cpuPercent": 0.2708315000881396,
+      "workingSetMiB": 251.2890625,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.0015054262010326066,
+          "workingSetKiB": 85132
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.09612662157163022,
+          "workingSetKiB": 36792
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.0001700014280119953,
+          "workingSetKiB": 16592
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.17296361694407023,
+          "workingSetKiB": 65956
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.00006583394339454212,
+          "workingSetKiB": 52848
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 255,
+      "cpuPercent": 0.31106835488168355,
+      "workingSetMiB": 251.8828125,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.002031606801986235,
+          "workingSetKiB": 85152
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.11109246545001034,
+          "workingSetKiB": 36792
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.0003041563253516047,
+          "workingSetKiB": 16592
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.19757429538480245,
+          "workingSetKiB": 66544
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.00006583091953295046,
+          "workingSetKiB": 52848
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 270,
+      "cpuPercent": 0.312628124649331,
+      "workingSetMiB": 252.30859375,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.0014191245659712095,
+          "workingSetKiB": 85168
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.11152934743711244,
+          "workingSetKiB": 36792
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.00012291318412644976,
+          "workingSetKiB": 16592
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.19955673946212085,
+          "workingSetKiB": 66964
+        },
+        {
+          "type": "Tab",
+          "cpu": 0,
+          "workingSetKiB": 52848
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 285,
+      "cpuPercent": 0.3206082827824831,
+      "workingSetMiB": 252.80078125,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.0013733316853353108,
+          "workingSetKiB": 85188
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.11325207578319495,
+          "workingSetKiB": 36792
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.0002129164679446299,
+          "workingSetKiB": 16592
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.20576995884600824,
+          "workingSetKiB": 67448
+        },
+        {
+          "type": "Tab",
+          "cpu": 0,
+          "workingSetKiB": 52848
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 300,
+      "cpuPercent": 0.34062825771672833,
+      "workingSetMiB": 253.4296875,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.0062952522297726726,
+          "workingSetKiB": 85308
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.11864756765131859,
+          "workingSetKiB": 36792
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.0005825236504602086,
+          "workingSetKiB": 16612
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.21404912133093412,
+          "workingSetKiB": 67884
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.0010537928542427393,
+          "workingSetKiB": 52916
+        }
+      ]
+    }
+  ]
+}

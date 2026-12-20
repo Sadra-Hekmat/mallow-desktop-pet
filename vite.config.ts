@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 export default defineConfig({
   root: "src/renderer",
   base: "./",
+  publicDir: resolve("assets/desktop"),
   build: {
     outDir: "../../dist/renderer",
     emptyOutDir: true,

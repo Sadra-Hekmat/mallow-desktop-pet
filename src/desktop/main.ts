@@ -8,7 +8,14 @@ import {
 } from "electron";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { requireVisibility, surfaceBounds } from "./surface";
+import {
+  requireVisibility,
+  requireCorner,
+  surfaceBounds,
+  type CompanionState,
+} from "./surface";
+import { loadCorner, saveCorner } from "./placement";
+import { createCompanionTray } from "./tray-menu";
 
 function debug(event: string) {
   if (!app.isPackaged) console.info("[Mallow]", event);
@@ -33,13 +40,19 @@ async function start() {
     settings: join(__dirname, "../renderer/settings.html"),
     pet: join(__dirname, "../renderer/pet.html"),
   };
+  const placementPath = join(app.getPath("userData"), "placement.json");
+  const state: CompanionState = {
+    corner: loadCorner(placementPath),
+    visible: true,
+    outline: false,
+  };
   const isolated = {
     sandbox: true,
     contextIsolation: true,
     nodeIntegration: false,
   };
   const pet = new BrowserWindow({
-    ...surfaceBounds(screen.getPrimaryDisplay().workArea),
+    ...surfaceBounds(screen.getPrimaryDisplay().workArea, state.corner),
     show: false,
     frame: false,
     transparent: true,
@@ -64,13 +77,62 @@ async function start() {
   });
   protect(pet);
   protect(settings);
-  // Until there's a tray, the app must never leave an invisible window running.
-  settings.on("closed", () => {
-    if (!pet.isDestroyed()) pet.close();
+
+  function placePet() {
+    pet.setBounds(
+      surfaceBounds(screen.getPrimaryDisplay().workArea, state.corner),
+    );
+  }
+  function showSettings() {
+    if (settings.isDestroyed()) return;
+    if (settings.isMinimized()) settings.restore();
+    settings.show();
+    settings.focus();
+  }
+  const tray = createCompanionTray(join(__dirname, "../renderer/tray.png"), {
+    show: () => setVisibility(true),
+    hide: () => setVisibility(false),
+    settings: showSettings,
+    quit: () => app.quit(),
   });
-  pet.on("closed", () => {
-    if (!settings.isDestroyed()) settings.close();
+  function publish() {
+    tray.refresh(state);
+    if (!settings.isDestroyed())
+      settings.webContents.send("companion:state", { ...state });
+  }
+  function setVisibility(value: unknown) {
+    state.visible = requireVisibility(value);
+    if (state.visible) {
+      placePet();
+      pet.showInactive();
+      placePet();
+    } else pet.hide();
+    publish();
+    return state.visible;
+  }
+
+  let quitting = false;
+  app.on("before-quit", () => {
+    quitting = true;
   });
+  app.on("will-quit", () => tray.destroy());
+  settings.on("close", (event) => {
+    if (!quitting) {
+      event.preventDefault();
+      settings.hide();
+    }
+  });
+  pet.on("close", (event) => {
+    if (!quitting) {
+      event.preventDefault();
+      setVisibility(false);
+    }
+  });
+  app.on("activate", showSettings);
+  app.on("second-instance", showSettings);
+  screen.on("display-added", placePet);
+  screen.on("display-removed", placePet);
+  screen.on("display-metrics-changed", placePet);
 
   function authorize(event: IpcMainInvokeEvent) {
     if (
@@ -81,31 +143,55 @@ async function start() {
       throw new Error("Untrusted caller");
     }
   }
+  ipcMain.handle("companion:get-state", (event) => {
+    authorize(event);
+    return { ...state };
+  });
   ipcMain.handle("pet:outline", (event, value: unknown) => {
     authorize(event);
-    const visible = requireVisibility(value);
-    pet.webContents.send("pet:outline", visible);
-    return visible;
+    state.outline = requireVisibility(value);
+    pet.webContents.send("pet:outline", state.outline);
+    publish();
+    return state.outline;
+  });
+  ipcMain.handle("pet:corner", (event, value: unknown) => {
+    authorize(event);
+    const corner = requireCorner(value);
+    state.corner = saveCorner(placementPath, corner);
+    placePet();
+    publish();
+    return state.corner;
+  });
+  ipcMain.handle("pet:visibility", (event, value: unknown) => {
+    authorize(event);
+    return setVisibility(value);
   });
   ipcMain.handle("app:quit", (event) => {
     authorize(event);
     app.quit();
   });
-  settings.webContents.on("did-finish-load", () =>
-    pet.webContents.send("pet:outline", false),
+  pet.webContents.on("did-finish-load", () =>
+    pet.webContents.send("pet:outline", state.outline),
   );
   await pet.loadFile(paths.pet);
   await settings.loadFile(paths.settings);
   pet.showInactive();
   settings.show();
+  // macOS may adjust the constructor position when a window is first shown.
+  placePet();
+  publish();
   debug("Pet and settings windows opened");
 }
 
-app.on("window-all-closed", () => app.quit());
-app
-  .whenReady()
-  .then(start)
-  .catch((error) => {
-    console.error("Startup failed", error.name);
-    app.exit(1);
-  });
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on("window-all-closed", () => app.quit());
+  app
+    .whenReady()
+    .then(start)
+    .catch((error) => {
+      console.error("Startup failed", error.name);
+      app.exit(1);
+    });
+}

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "image": "master.png",
+  "cell": 64,
+  "frames": [
+    {
+      "id": "idle_stand_front",
+      "x": 0,
+      "y": 0,
+      "pivot": [
+        32,
+        59
+      ],
+      "baseline": 58
+    },
+    {
+      "id": "idle_stand_left",
+      "x": 64,
+      "y": 0,
+      "pivot": [
+        32,
+        59
+      ],
+      "baseline": 58
+    },
+    {
+      "id": "idle_stand_right",
+      "x": 128,
+      "y": 0,
+      "pivot": [
+        32,
+        59
+      ],
+      "baseline": 58
+    }
+  ]
+}

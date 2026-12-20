@@ -22,3 +22,17 @@ test("outline accepts booleans only", () => {
   for (const value of [0, null, "false", {}, undefined])
     assert.throws(() => requireVisibility(value), TypeError);
 });
+
+test("left corner and constrained displays keep the pet visible", () => {
+  assert.deepEqual(
+    surfaceBounds(
+      { x: -1920, y: 20, width: 1920, height: 1040 },
+      "bottom-left",
+    ),
+    { x: -1896, y: 844, width: 192, height: 192 },
+  );
+  assert.deepEqual(
+    surfaceBounds({ x: 10, y: -100, width: 160, height: 100 }, "bottom-left"),
+    { x: 34, y: -100, width: 100, height: 100 },
+  );
+});

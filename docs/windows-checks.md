@@ -13,7 +13,7 @@ Use one row per build. Keep usernames, device identifiers, reminder text and des
 
 ## Foundation check
 
-On a Windows development machine with Node 24, run `npm ci`, `npm run check` and `npm run smoke` in order. Check that the last command terminates with PASS. For Phase 0 only, run `npm start` and toggle Show surface outline. With a normal editor beneath the lower-right corner, click through the outlined area. Confirm the editor receives the click, the pet has no title bar and the outline stays visible above the editor. Quit from Settings. Check Task Manager for leftover app processes. A smoke run alone cannot prove OS click routing.
+On a Windows development machine with Node 24, run `npm ci`, `npm run check` and `npm run smoke` in order. Check that the last command terminates with PASS. Run `npm start` and toggle Show surface outline. With a normal editor beneath the lower-right corner, click through transparent padding. Confirm the editor receives the click, the pet has no title bar and the outline stays visible above the editor. Move to each corner and restart to verify restoration. Open the actual tray menu, hide/show, close and reopen Settings, then Quit from the tray. Check Task Manager for leftover app processes. A smoke run exercises the actual tray menu callbacks but cannot prove physical click routing or Windows taskbar behavior.
 
 ## Final gift check on the laptop
 

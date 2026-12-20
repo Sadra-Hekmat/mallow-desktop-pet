@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./settings.css";
 
@@ -28,23 +28,50 @@ function Clover() {
 }
 
 function Settings() {
-  const [outlineVisible, setOutlineVisible] = useState(false);
-  const [changingOutline, setChangingOutline] = useState(false);
+  const [state, setState] = useState<CompanionState | null>(null);
+  const [changing, setChanging] = useState(false);
   const [quitting, setQuitting] = useState(false);
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
-  async function toggleOutline() {
-    setChangingOutline(true);
+  useEffect(() => {
+    let active = true;
+    let receivedUpdate = false;
+    const unsubscribe = window.companion.onStateChange((next) => {
+      receivedUpdate = true;
+      if (active) setState(next);
+    });
+    window.companion
+      .getState()
+      .then((next) => {
+        if (active && !receivedUpdate) setState(next);
+      })
+      .catch(() => {
+        if (active && !receivedUpdate)
+          setError("Could not load companion settings. Please try again.");
+      });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [attempt]);
+
+  async function updateSetting(
+    action: () => Promise<unknown>,
+    message: string,
+  ) {
+    setChanging(true);
     setError("");
     try {
-      const visible = await window.companion.setOutline(!outlineVisible);
-      setOutlineVisible(visible);
+      await action();
     } catch {
-      setError("Could not update the surface outline. Please try again.");
+      setError(message);
     } finally {
-      setChangingOutline(false);
+      setChanging(false);
     }
   }
+
+  const unavailable = !state || changing || quitting;
 
   async function quit() {
     setQuitting(true);
@@ -69,37 +96,93 @@ function Settings() {
         </div>
       </header>
 
-      <section className="introduction" aria-labelledby="welcome-title">
-        <div className="intro-details">
-          <h2 id="welcome-title">A little space to grow</h2>
-          <p>
-            Your companion’s transparent desktop surface is ready. It stays
-            empty while we bring our pixel cat to life.
-          </p>
-        </div>
-        <p className="naming-note">
-          Mallow is a working name. You can choose your own later.
+      <div className="introduction">
+        <p className="intro-details">
+          Mallow lives on your desktop. Use the tray icon to reopen settings
+          after closing this window.
         </p>
-      </section>
+      </div>
 
       <section className="surface-settings" aria-labelledby="surface-title">
-        <h2 id="surface-title">Desktop surface</h2>
+        <h2 id="surface-title">Desktop companion</h2>
         <div className="setting-row">
           <div className="setting-copy">
-            <h3 id="outline-label">Show surface outline</h3>
-            <p id="outline-description">
-              Temporarily draw a dashed border around the empty surface.
+            <h3 id="visibility-label">Show pet</h3>
+            <p id="visibility-description">
+              Keep Mallow visible on your desktop.
             </p>
           </div>
           <button
             type="button"
             className="switch"
             role="switch"
-            aria-checked={outlineVisible}
+            aria-checked={state?.visible ?? false}
+            aria-labelledby="visibility-label"
+            aria-describedby="visibility-description"
+            disabled={unavailable}
+            onClick={() =>
+              state &&
+              void updateSetting(
+                () => window.companion.setVisibility(!state.visible),
+                "Could not change pet visibility. Please try again.",
+              )
+            }
+          >
+            <span className="switch-thumb" />
+          </button>
+        </div>
+        <div className="corner-setting">
+          <h3 id="corner-label">Desktop corner</h3>
+          <div
+            className="corner-options"
+            role="group"
+            aria-labelledby="corner-label"
+          >
+            {(["bottom-left", "bottom-right"] as const).map((corner) => (
+              <button
+                key={corner}
+                type="button"
+                className="corner-option"
+                aria-pressed={state?.corner === corner}
+                disabled={unavailable}
+                onClick={() =>
+                  void updateSetting(
+                    () => window.companion.setCorner(corner),
+                    "Could not move Mallow. Please try again.",
+                  )
+                }
+              >
+                <span
+                  className={`corner-preview ${corner}`}
+                  aria-hidden="true"
+                />
+                {corner === "bottom-left" ? "Bottom left" : "Bottom right"}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="setting-row">
+          <div className="setting-copy">
+            <h3 id="outline-label">Show surface outline</h3>
+            <p id="outline-description">
+              Show the window, body bounds and pivot.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="switch"
+            role="switch"
+            aria-checked={state?.outline ?? false}
             aria-labelledby="outline-label"
             aria-describedby="outline-description"
-            disabled={changingOutline || quitting}
-            onClick={() => void toggleOutline()}
+            disabled={unavailable}
+            onClick={() =>
+              state &&
+              void updateSetting(
+                () => window.companion.setOutline(!state.outline),
+                "Could not update the surface outline. Please try again.",
+              )
+            }
           >
             <span className="switch-thumb" />
           </button>
@@ -109,6 +192,18 @@ function Settings() {
       {error && (
         <p className="error-message" role="alert">
           {error}
+          {!state && (
+            <button
+              type="button"
+              className="retry-button"
+              onClick={() => {
+                setError("");
+                setAttempt((previous) => previous + 1);
+              }}
+            >
+              Retry
+            </button>
+          )}
         </p>
       )}
 
@@ -116,7 +211,7 @@ function Settings() {
         <button
           className="quit-button"
           type="button"
-          disabled={quitting || changingOutline}
+          disabled={quitting || changing}
           onClick={() => void quit()}
         >
           {quitting ? "Quitting…" : "Quit Mallow"}

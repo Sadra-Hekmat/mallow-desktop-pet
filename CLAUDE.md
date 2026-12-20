@@ -11,12 +11,15 @@ Node 24, npm, TypeScript, Electron, Vite, PixiJS, React. Local only. `npm ci` th
 
 | Path | Purpose |
 |---|---|
-| `src/desktop/` | Main process, geometry, settings bridge and pet listener |
+| `src/desktop/` | Main process, geometry, versioned corner placement, tray menu and IPC bridges |
 | `src/renderer/` | Local HTML, React controls, Pixi canvas, styles and bridge declarations |
-| `tests/` | Node tests and Electron smoke |
+| `tests/` | Node atlas/geometry/placement tests, Electron smoke and idle measurement |
 | `assets/source/references/` | Five original design boards |
 | `assets/source/pixel-art/` | Editable pixel artwork and proof generator |
-| `assets/sprites/` | Exported sprite PNGs, including the neutral-front proposal |
+| `assets/sprites/` | Approved master contract and three directional sprite PNGs |
+| `assets/atlases/` | Validated three-pose master PNG and JSON |
+| `assets/desktop/` | Native tray icon copied into the renderer build |
+| `tools/` | Asset validation commands |
 | `docs/` | Current plan, report and Windows checklist |
 | `docs/design/` | Original character and animation specifications |
 | `docs/evidence/` | Screenshots and sprite proofs |
@@ -29,8 +32,8 @@ Node 24, npm, TypeScript, Electron, Vite, PixiJS, React. Local only. `npm ci` th
 
 | Entry | Renderer | Native owner | Actions |
 |---|---|---|---|
-| `pet.html` | pet.ts | main.ts / pet-preload.ts | Empty click-through canvas, receives outline state |
-| `settings.html` | settings.tsx | main.ts / preload.ts | Toggle outline, quit |
+| `pet.html` | pet.ts | main.ts / pet-preload.ts | Animated-ready, click-through static sprite with debug bounds |
+| `settings.html` | settings.tsx | main.ts / preload.ts | Show/hide, corner placement, toggle debug outline, quit |
 
 ## Standing orders
 
