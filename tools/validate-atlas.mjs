@@ -12,11 +12,11 @@ const BASELINE = 58;
 const POSES = ["idle_stand_front", "idle_stand_left", "idle_stand_right"];
 const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 
-function requireCondition(condition, message) {
+export function requireCondition(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-function readBoundedFile(path, limit) {
+export function readBoundedFile(path, limit) {
   const stat = statSync(path);
   requireCondition(
     stat.isFile() && stat.size <= limit,
@@ -27,7 +27,7 @@ function readBoundedFile(path, limit) {
   return contents;
 }
 
-function hasFields(value, fields) {
+export function hasFields(value, fields) {
   return (
     value !== null &&
     typeof value === "object" &&
@@ -109,9 +109,9 @@ function paeth(left, above, diagonal) {
   return aboveDistance <= diagonalDistance ? above : diagonal;
 }
 
-function decodeScanlines(compressed) {
-  const stride = WIDTH * 4;
-  const expectedSize = (stride + 1) * HEIGHT;
+function decodeScanlines(compressed, width, height) {
+  const stride = width * 4;
+  const expectedSize = (stride + 1) * height;
   const input = Buffer.concat(compressed);
   const { buffer: filtered, engine } = inflateSync(input, {
     maxOutputLength: expectedSize,
@@ -125,9 +125,9 @@ function decodeScanlines(compressed) {
     filtered.length === expectedSize,
     "Wrong PNG scanline length",
   );
-  const pixels = Buffer.alloc(stride * HEIGHT);
+  const pixels = Buffer.alloc(stride * height);
 
-  for (let y = 0; y < HEIGHT; y++) {
+  for (let y = 0; y < height; y++) {
     const filter = filtered[y * (stride + 1)];
     requireCondition(filter <= 4, `Invalid PNG filter: ${filter}`);
     for (let x = 0; x < stride; x++) {
@@ -156,11 +156,13 @@ function decodeScanlines(compressed) {
   return pixels;
 }
 
-function decodePng(png) {
+export function decodeRgbaPng(png, expectedSize) {
   requireCondition(
     png.subarray(0, 8).equals(PNG_SIGNATURE),
     "Invalid PNG signature",
   );
+  let width = 0;
+  let height = 0;
   let offset = 8;
   let inData = false;
   let afterData = false;
@@ -188,9 +190,17 @@ function decodePng(png) {
         type === "IHDR" && length === 13,
         "Missing or invalid PNG header",
       );
+      width = data.readUInt32BE(0);
+      height = data.readUInt32BE(4);
+      if (expectedSize) {
+        requireCondition(
+          width === expectedSize[0] && height === expectedSize[1],
+          `Expected a ${expectedSize[0]}x${expectedSize[1]} PNG`,
+        );
+      }
       requireCondition(
-        data.readUInt32BE(0) === WIDTH && data.readUInt32BE(4) === HEIGHT,
-        "Expected a 192x64 PNG",
+        width > 0 && height > 0 && width <= 2048 && height <= 2048,
+        "Invalid or oversized PNG dimensions",
       );
       requireCondition(
         data.subarray(8).equals(Buffer.from([8, 6, 0, 0, 0])),
@@ -205,7 +215,11 @@ function decodePng(png) {
         inData && length === 0 && end === png.length,
         "Invalid PNG end chunk",
       );
-      return decodeScanlines(compressed);
+      return {
+        width,
+        height,
+        pixels: decodeScanlines(compressed, width, height),
+      };
     } else {
       if (inData) afterData = true;
       if (type === "PLTE") {
@@ -275,7 +289,10 @@ export function validateAtlas(manifestPath) {
     realpathSync(imagePath) === imagePath,
     "Unsafe atlas image path",
   );
-  const pixels = decodePng(readBoundedFile(imagePath, 1024 * 1024));
+  const { pixels } = decodeRgbaPng(readBoundedFile(imagePath, 1024 * 1024), [
+    WIDTH,
+    HEIGHT,
+  ]);
   validatePixels(pixels, atlas.frames);
   return atlas;
 }

@@ -2,16 +2,17 @@
 
 ## Where we are · 20 December 2026
 
-**Phase 1 implementation is complete.** The approved cat is visible as a static desktop pet on macOS, with left/right corner restoration and tray controls. All automated checks passed. The full Phase 1 manual sign-off remains open for OS click-through and physical tray menu use. Phase 2 animation work can proceed.
+**Phase 2 passed locally.** Mallow now animates locally on macOS, with 15 validated clips, a deterministic idle preview and a clock-driven player. The full automated animation test passed. The five-minute animated-idle run covered all six idle behaviors and returned to standing 65 times. Native OS click-through and real tray interaction from Phase 1, plus Windows verification, remain open.
 
-[See the actual pet window](evidence/phase-1-pet-window.png) · [Settings](evidence/phase-1-settings.png) · [Directional poses](evidence/phase-1-directional-3x.png) · [Developer guide](../DEV.md) · [Plan](plan.md) · [Windows checks](windows-checks.md)
+[Idle animation preview](evidence/phase-2-idle-preview.gif) · [Motion preview](evidence/phase-2-motion-preview.gif) · [Animation selector](evidence/phase-2-selector.png) · [Developer guide](../DEV.md) · [Plan](plan.md) · [Windows checks](windows-checks.md)
 
 | Milestone | Status | What you can see |
 |---|---|---|
 | Character design | Reference material ready | One concept board, four pose sheets and two specifications |
 | 0 · Foundation | Passed locally | Two desktop windows, a working outline toggle and Quit |
 | 1 · Static pet | Implemented, automated checks pass | Approved front/side art, sharp native sprite, tray, corner restoration; manual OS check open |
-| 2–3 · Animation and routine | Phase 2 next | Breathing, blinking, movement clips, rest and sleep |
+| 2 · Animation player | Implemented, live clip test passed | Breathing, blinking, ear/tail/clover movements, sitting, looking, walking in place and turning |
+| 3 · Autonomous routine | Next | Needs, moods, sleep, wake and varied behavior |
 | 4–7 · Movement and interaction | Planned | Walking, pouncing, clicks, kisses, belly rubs and peeking |
 | 8–9 · Content and adoption | Planned | English reminders, facts, naming and settings |
 | 10 · Windows release | Pending | A tested private package for her laptop |
@@ -26,9 +27,9 @@
 
 ### Next three steps
 
-1. **P2.1a** Create the clip manifest and validator against the immutable master. Start with the one-frame standing clip and add invalid-fixture tests.
-2. **P2.1b–P2.1c** Draw and validate breathing, blink, ear twitch, tail flick and clover sway.
-3. **P2.1d–P2.3b** Finish posture/movement clips, implement the clock-driven player, add a debug selector and verify the deterministic idle demo.
+1. **P3.1a** Implement the bounded needs model and mood hysteresis in the pure core with fake-clock tests.
+2. **P3.1b** Add seeded behavior decisions, cooldowns and transitions, then verify a 30-minute deterministic replay.
+3. **P3.2a–P3.2c** Produce sleep and wake art, connect the autonomous scheduler and save/recover needs locally.
 
 Keep the manual click-through and real tray checks open. They require a graphical desktop with computer-use permission or a direct physical test. Repeat them on Windows before release.
 
@@ -129,3 +130,68 @@ The ground row is y=58, the lowest occupied pixel. Following approval, the maste
 **Idle observation** — The visible static pet with Settings hidden averaged 0.31% CPU (Electron process metrics). The summed working sets dropped to 243.5 MiB at 60 seconds, then rose to 253.4 MiB by 300 seconds. This is a sum across Electron processes and can double-count shared memory. The five-minute run does not establish long-term memory stability. Repeat with animated idle in P2 and the longer physical Windows run in P10.
 
 **Deviation and readiness** — macOS moved the restored pet on the first show in an initial smoke run. Explicitly reapply the display-clamped bounds after showing the windows. The complete restart test passed on rerun. Physical interaction on the local Mac remains unverified. Phase 1 tasks and security checks are implemented, automated checks pass, and the next animation task P2.1a is ready. Phase 1's full test-plan checkbox stays open until the native click checks are observed; Windows release requires its own evidence.
+
+## Phase 2 · Animation player · 20 December 2026
+
+**Deliverable** — A native animated pet with reproducible 64×64 sprite frames, safe timing and development controls.
+
+- [Idle 1× proof](evidence/phase-2-idle-1x.png) · [Idle 3× proof](evidence/phase-2-idle-3x.png) · [Idle GIF preview](evidence/phase-2-idle-preview.gif).
+- [Posture/motion 1× proof](evidence/phase-2-motion-1x.png) · [Posture/motion 3× proof](evidence/phase-2-motion-3x.png) · [Motion GIF preview](evidence/phase-2-motion-preview.gif).
+- [Running app walk frame](evidence/phase-2-live-walk.png) and [development selector](evidence/phase-2-selector.png). The GIFs are exact-scale artwork previews with frame durations rounded to centiseconds. Walking is animated in place because actual desktop movement belongs to Phase 4.
+- The accepted front and side master images remain unchanged. The source generator in `assets/source/pixel-art/build_clips.py` reproduces both new PNG sheets, the manifest and the proofs. Identical pixel frames are shared across clips. All artwork retains the approved 16-color palette, transparent border, alpha values of 0 or 255, connected silhouette and grounded row 58. The fixed (32,59) pivot is applied at render time.
+
+### Clip inventory
+
+Rows in the two contact sheets follow this order. Stand and breathe share the same four frames.
+
+| Clip | Frames | Total time | Playback |
+|---|---:|---:|---|
+| idle_stand | 4 | 1600ms | Loop |
+| idle_breathe | 4 | 1600ms | Loop |
+| idle_blink | 5 | 250ms | Return to stand |
+| idle_ear_twitch_left | 4 | 320ms | Return to stand |
+| idle_ear_twitch_right | 4 | 320ms | Return to stand |
+| idle_tail_flick | 5 | 600ms | Return to stand |
+| idle_clover_sway | 6 | 1200ms | Return to stand |
+| idle_sit | 4 | 1800ms | Loop |
+| stand_to_sit | 6 | 660ms | Seat |
+| sit_to_stand | 6 | 660ms | Return to stand |
+| idle_look_around | 8 | 1600ms | Return to stand |
+| walk_left | 8 | 800ms | Loop |
+| walk_right | 8 | 800ms | Loop |
+| turn_left | 5 | 400ms | Hold left-facing end |
+| turn_right | 5 | 400ms | Hold right-facing end |
+
+15 clips, 82 frame references, 44 new unique cells plus three master cells. Blink, twitch, flick and sway begin and end at the neutral front. Sitting transitions share exact endpoint artwork. Walking alternates paw contacts. Turns start and end on the matching original side masters.
+
+### Architecture and security
+
+`src/core/animation/player.ts` registers clip IDs and advances with explicit monotonic elapsed milliseconds. It skips whole idle loops when ticks are delayed, emits one-shot completion once, holds clips with no successor and applies the latest pending request at a safe boundary. Pausing suspends timing and prevents catch-up. Invalid IDs are rejected in the main process and player. The main process accepts debug selection only from its settings page and only while unpackaged. The pet renderer requests only its own visibility and preview state. Both selector and outline bridge commands are excluded by the packaged guard. Physical packaged verification remains a P10 task.
+
+Pixi loads one texture source per atlas and caches frame textures. A timer wakes at the next actual frame deadline, with a deterministic sequence of idle actions. Only a changed texture, window layout or debug outline triggers a render. When hidden, the player pauses and clears the timer. The fixed preview is deliberately scoped to animation testing. A needs-driven scheduler comes next in Phase 3.
+
+### Verification evidence
+
+| Check | Evidence | Result |
+|---|---|---|
+| Master preserved and frame export | Reproduced hashes for master, atlases and previews. Approved front/side PNGs byte-identical; frame geometry/palette/connectivity assertions passed | Pass |
+| Clip validator | node tools/validate-clips.mjs assets/atlases/clips.json | Pass (15 clips, 44 new frames) |
+| Unit/build/quality checks | npm run check, 70 tests (24 previous, 36 clip fixtures, 10 player tests) | Pass |
+| Fake clock | Loop wrap, exact boundary, pending replacement, one completion, chained/held completion, long-delay tick, paused request/resume, invalid state | Pass |
+| Native animation smoke | Each of 15 clips selected through Settings and all 82 frame positions observed. Every recorded frame ID matched the manifest and every observed pivot stayed fixed. Automatic preview returned to stand. Hidden draw count remained unchanged and showing resumed rendering | Pass on Mac |
+| Desktop regressions | Native menu callbacks, both corner restores, invalid save fallback, debug toggle, quit and narrow bridge | Pass on Mac |
+| Preview GIF decode | ffprobe reports both 192×192; 32 idle frames and 58 motion frames. FFmpeg decoded both with no errors | Pass |
+| Five-minute animated idle | [20 samples over 300s](evidence/phase-2-idle.json). Six idle behaviors, 65 returns to stand, 910 frame draws, fixed pivot (96,177) in 192×192 window | Pass on Mac |
+| Physical native input / tray action and Windows acceptance | See unresolved Phase 1 and Windows checklist | Pending |
+
+### Performance and final review
+
+The animated pet averaged **0.37% CPU** (peak 0.46%) using Electron process metrics on the local Intel Mac while visible and Settings was hidden. Twenty samples recorded summed process working sets of 371.2 MiB initially, 380.6 MiB peak and 264.8 MiB final. The summed value can double-count shared memory. It dipped at sample 15, with some growth afterward. Five minutes is not sufficient to establish long-term memory stability. The observation ran before the final exact-boundary correction and developer window height adjustment. The corrected player has dedicated regression tests. The final build passed all 70 tests and the complete native animation and desktop smoke rerun.
+
+The independent code review found that a request landing exactly on a safe one-shot completion boundary could wait unnecessarily through the fallback clip, and a pending request could briefly take precedence over a later request arriving at the same instant. The player now preserves the exact safe-boundary flag across both types of transition. Invalid external preview IDs are rejected without changing the existing mode. Unexpected internal IDs resolve to the validated looping idle_stand fallback, which is now mandatory in the validator. Two player regression tests and one fallback validator fixture were added.
+
+### Operational notes
+
+`npm run dev` opens the animated app; in development Settings offers Automatic idle or a single clip preview. `npm run smoke` uses temporary test profiles and exits. `npm run measure:idle` runs the five-minute performance and animation coverage check and writes `dist/phase-2-idle.json`. No new dependencies, online services or account changes. Three scoped workers delivered validator, core player and motion art. A separate read-only review identified the exact-boundary issue. The coordinator generated the remaining idle art, incorporated the review, integrated and verified the results.
+
+**Ready for P3.1a.** Phase 2 test plan passed locally, all P2 tasks are checked. Maintain the separate outstanding native OS input and Windows validation items.

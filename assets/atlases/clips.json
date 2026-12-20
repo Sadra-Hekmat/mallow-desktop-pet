@@ -1,0 +1,759 @@
+{
+  "version": 1,
+  "cell": 64,
+  "pivot": [
+    32,
+    59
+  ],
+  "frames": [
+    {
+      "id": "idle_stand_01",
+      "image": "idle.png",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "idle_stand_02",
+      "image": "idle.png",
+      "x": 64,
+      "y": 0
+    },
+    {
+      "id": "idle_blink_01",
+      "image": "idle.png",
+      "x": 128,
+      "y": 0
+    },
+    {
+      "id": "idle_blink_02",
+      "image": "idle.png",
+      "x": 192,
+      "y": 0
+    },
+    {
+      "id": "idle_ear_twitch_left_01",
+      "image": "idle.png",
+      "x": 256,
+      "y": 0
+    },
+    {
+      "id": "idle_ear_twitch_left_02",
+      "image": "idle.png",
+      "x": 320,
+      "y": 0
+    },
+    {
+      "id": "idle_ear_twitch_right_01",
+      "image": "idle.png",
+      "x": 384,
+      "y": 0
+    },
+    {
+      "id": "idle_ear_twitch_right_02",
+      "image": "idle.png",
+      "x": 448,
+      "y": 0
+    },
+    {
+      "id": "idle_tail_flick_01",
+      "image": "idle.png",
+      "x": 0,
+      "y": 64
+    },
+    {
+      "id": "idle_tail_flick_02",
+      "image": "idle.png",
+      "x": 64,
+      "y": 64
+    },
+    {
+      "id": "idle_clover_sway_01",
+      "image": "idle.png",
+      "x": 128,
+      "y": 64
+    },
+    {
+      "id": "idle_clover_sway_02",
+      "image": "idle.png",
+      "x": 192,
+      "y": 64
+    },
+    {
+      "id": "idle_clover_sway_03",
+      "image": "idle.png",
+      "x": 256,
+      "y": 64
+    },
+    {
+      "id": "idle_clover_sway_04",
+      "image": "idle.png",
+      "x": 320,
+      "y": 64
+    },
+    {
+      "id": "idle_sit_00",
+      "image": "motion.png",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "idle_sit_01",
+      "image": "motion.png",
+      "x": 64,
+      "y": 0
+    },
+    {
+      "id": "idle_sit_02",
+      "image": "motion.png",
+      "x": 128,
+      "y": 0
+    },
+    {
+      "id": "idle_sit_03",
+      "image": "motion.png",
+      "x": 192,
+      "y": 0
+    },
+    {
+      "id": "stand_to_sit_01",
+      "image": "motion.png",
+      "x": 256,
+      "y": 0
+    },
+    {
+      "id": "stand_to_sit_02",
+      "image": "motion.png",
+      "x": 320,
+      "y": 0
+    },
+    {
+      "id": "stand_to_sit_03",
+      "image": "motion.png",
+      "x": 384,
+      "y": 0
+    },
+    {
+      "id": "stand_to_sit_04",
+      "image": "motion.png",
+      "x": 448,
+      "y": 0
+    },
+    {
+      "id": "idle_look_around_01",
+      "image": "motion.png",
+      "x": 0,
+      "y": 64
+    },
+    {
+      "id": "idle_look_around_02",
+      "image": "motion.png",
+      "x": 64,
+      "y": 64
+    },
+    {
+      "id": "idle_look_around_04",
+      "image": "motion.png",
+      "x": 128,
+      "y": 64
+    },
+    {
+      "id": "idle_look_around_05",
+      "image": "motion.png",
+      "x": 192,
+      "y": 64
+    },
+    {
+      "id": "walk_left_00",
+      "image": "motion.png",
+      "x": 256,
+      "y": 64
+    },
+    {
+      "id": "walk_left_01",
+      "image": "motion.png",
+      "x": 320,
+      "y": 64
+    },
+    {
+      "id": "walk_left_02",
+      "image": "motion.png",
+      "x": 384,
+      "y": 64
+    },
+    {
+      "id": "walk_left_03",
+      "image": "motion.png",
+      "x": 448,
+      "y": 64
+    },
+    {
+      "id": "walk_left_04",
+      "image": "motion.png",
+      "x": 0,
+      "y": 128
+    },
+    {
+      "id": "walk_left_05",
+      "image": "motion.png",
+      "x": 64,
+      "y": 128
+    },
+    {
+      "id": "walk_left_06",
+      "image": "motion.png",
+      "x": 128,
+      "y": 128
+    },
+    {
+      "id": "walk_left_07",
+      "image": "motion.png",
+      "x": 192,
+      "y": 128
+    },
+    {
+      "id": "walk_right_00",
+      "image": "motion.png",
+      "x": 256,
+      "y": 128
+    },
+    {
+      "id": "walk_right_01",
+      "image": "motion.png",
+      "x": 320,
+      "y": 128
+    },
+    {
+      "id": "walk_right_02",
+      "image": "motion.png",
+      "x": 384,
+      "y": 128
+    },
+    {
+      "id": "walk_right_03",
+      "image": "motion.png",
+      "x": 448,
+      "y": 128
+    },
+    {
+      "id": "walk_right_04",
+      "image": "motion.png",
+      "x": 0,
+      "y": 192
+    },
+    {
+      "id": "walk_right_05",
+      "image": "motion.png",
+      "x": 64,
+      "y": 192
+    },
+    {
+      "id": "walk_right_06",
+      "image": "motion.png",
+      "x": 128,
+      "y": 192
+    },
+    {
+      "id": "walk_right_07",
+      "image": "motion.png",
+      "x": 192,
+      "y": 192
+    },
+    {
+      "id": "turn_left_01",
+      "image": "motion.png",
+      "x": 256,
+      "y": 192
+    },
+    {
+      "id": "turn_left_03",
+      "image": "motion.png",
+      "x": 320,
+      "y": 192
+    }
+  ],
+  "clips": [
+    {
+      "id": "idle_stand",
+      "loop": true,
+      "frames": [
+        {
+          "id": "idle_stand_front",
+          "durationMs": 400
+        },
+        {
+          "id": "idle_stand_01",
+          "durationMs": 400
+        },
+        {
+          "id": "idle_stand_02",
+          "durationMs": 400
+        },
+        {
+          "id": "idle_stand_01",
+          "durationMs": 400
+        }
+      ],
+      "safeAfter": [
+        0,
+        3
+      ],
+      "next": null
+    },
+    {
+      "id": "idle_breathe",
+      "loop": true,
+      "frames": [
+        {
+          "id": "idle_stand_front",
+          "durationMs": 400
+        },
+        {
+          "id": "idle_stand_01",
+          "durationMs": 400
+        },
+        {
+          "id": "idle_stand_02",
+          "durationMs": 400
+        },
+        {
+          "id": "idle_stand_01",
+          "durationMs": 400
+        }
+      ],
+      "safeAfter": [
+        0,
+        3
+      ],
+      "next": null
+    },
+    {
+      "id": "idle_blink",
+      "loop": false,
+      "frames": [
+        {
+          "id": "idle_stand_front",
+          "durationMs": 60
+        },
+        {
+          "id": "idle_blink_01",
+          "durationMs": 45
+        },
+        {
+          "id": "idle_blink_02",
+          "durationMs": 40
+        },
+        {
+          "id": "idle_blink_01",
+          "durationMs": 45
+        },
+        {
+          "id": "idle_stand_front",
+          "durationMs": 60
+        }
+      ],
+      "safeAfter": [
+        4
+      ],
+      "next": "idle_stand"
+    },
+    {
+      "id": "idle_ear_twitch_left",
+      "loop": false,
+      "frames": [
+        {
+          "id": "idle_stand_front",
+          "durationMs": 80
+        },
+        {
+          "id": "idle_ear_twitch_left_01",
+          "durationMs": 80
+        },
+        {
+          "id": "idle_ear_twitch_left_02",
+          "durationMs": 80
+        },
+        {
+          "id": "idle_stand_front",
+          "durationMs": 80
+        }
+      ],
+      "safeAfter": [
+        3
+      ],
+      "next": "idle_stand"
+    },
+    {
+      "id": "idle_ear_twitch_right",
+      "loop": false,
+      "frames": [
+        {
+          "id": "idle_stand_front",
+          "durationMs": 80
+        },
+        {
+          "id": "idle_ear_twitch_right_01",
+          "durationMs": 80
+        },
+        {
+          "id": "idle_ear_twitch_right_02",
+          "durationMs": 80
+        },
+        {
+          "id": "idle_stand_front",
+          "durationMs": 80
+        }
+      ],
+      "safeAfter": [
+        3
+      ],
+      "next": "idle_stand"
+    },
+    {
+      "id": "idle_tail_flick",
+      "loop": false,
+      "frames": [
+        {
+          "id": "idle_stand_front",
+          "durationMs": 120
+        },
+        {
+          "id": "idle_tail_flick_01",
+          "durationMs": 120
+        },
+        {
+          "id": "idle_tail_flick_02",
+          "durationMs": 120
+        },
+        {
+          "id": "idle_tail_flick_01",
+          "durationMs": 120
+        },
+        {
+          "id": "idle_stand_front",
+          "durationMs": 120
+        }
+      ],
+      "safeAfter": [
+        4
+      ],
+      "next": "idle_stand"
+    },
+    {
+      "id": "idle_clover_sway",
+      "loop": false,
+      "frames": [
+        {
+          "id": "idle_stand_front",
+          "durationMs": 200
+        },
+        {
+          "id": "idle_clover_sway_01",
+          "durationMs": 200
+        },
+        {
+          "id": "idle_clover_sway_02",
+          "durationMs": 200
+        },
+        {
+          "id": "idle_clover_sway_03",
+          "durationMs": 200
+        },
+        {
+          "id": "idle_clover_sway_04",
+          "durationMs": 200
+        },
+        {
+          "id": "idle_stand_front",
+          "durationMs": 200
+        }
+      ],
+      "safeAfter": [
+        5
+      ],
+      "next": "idle_stand"
+    },
+    {
+      "id": "idle_sit",
+      "loop": true,
+      "frames": [
+        {
+          "id": "idle_sit_00",
+          "durationMs": 450
+        },
+        {
+          "id": "idle_sit_01",
+          "durationMs": 450
+        },
+        {
+          "id": "idle_sit_02",
+          "durationMs": 450
+        },
+        {
+          "id": "idle_sit_03",
+          "durationMs": 450
+        }
+      ],
+      "safeAfter": [
+        0,
+        3
+      ],
+      "next": null
+    },
+    {
+      "id": "stand_to_sit",
+      "loop": false,
+      "frames": [
+        {
+          "id": "idle_stand_front",
+          "durationMs": 110
+        },
+        {
+          "id": "stand_to_sit_01",
+          "durationMs": 110
+        },
+        {
+          "id": "stand_to_sit_02",
+          "durationMs": 110
+        },
+        {
+          "id": "stand_to_sit_03",
+          "durationMs": 110
+        },
+        {
+          "id": "stand_to_sit_04",
+          "durationMs": 110
+        },
+        {
+          "id": "idle_sit_00",
+          "durationMs": 110
+        }
+      ],
+      "safeAfter": [
+        5
+      ],
+      "next": "idle_sit"
+    },
+    {
+      "id": "sit_to_stand",
+      "loop": false,
+      "frames": [
+        {
+          "id": "idle_sit_00",
+          "durationMs": 110
+        },
+        {
+          "id": "stand_to_sit_04",
+          "durationMs": 110
+        },
+        {
+          "id": "stand_to_sit_03",
+          "durationMs": 110
+        },
+        {
+          "id": "stand_to_sit_02",
+          "durationMs": 110
+        },
+        {
+          "id": "stand_to_sit_01",
+          "durationMs": 110
+        },
+        {
+          "id": "idle_stand_front",
+          "durationMs": 110
+        }
+      ],
+      "safeAfter": [
+        5
+      ],
+      "next": "idle_stand"
+    },
+    {
+      "id": "idle_look_around",
+      "loop": false,
+      "frames": [
+        {
+          "id": "idle_stand_front",
+          "durationMs": 200
+        },
+        {
+          "id": "idle_look_around_01",
+          "durationMs": 200
+        },
+        {
+          "id": "idle_look_around_02",
+          "durationMs": 200
+        },
+        {
+          "id": "idle_look_around_01",
+          "durationMs": 200
+        },
+        {
+          "id": "idle_look_around_04",
+          "durationMs": 200
+        },
+        {
+          "id": "idle_look_around_05",
+          "durationMs": 200
+        },
+        {
+          "id": "idle_look_around_04",
+          "durationMs": 200
+        },
+        {
+          "id": "idle_stand_front",
+          "durationMs": 200
+        }
+      ],
+      "safeAfter": [
+        7
+      ],
+      "next": "idle_stand"
+    },
+    {
+      "id": "walk_left",
+      "loop": true,
+      "frames": [
+        {
+          "id": "walk_left_00",
+          "durationMs": 100
+        },
+        {
+          "id": "walk_left_01",
+          "durationMs": 100
+        },
+        {
+          "id": "walk_left_02",
+          "durationMs": 100
+        },
+        {
+          "id": "walk_left_03",
+          "durationMs": 100
+        },
+        {
+          "id": "walk_left_04",
+          "durationMs": 100
+        },
+        {
+          "id": "walk_left_05",
+          "durationMs": 100
+        },
+        {
+          "id": "walk_left_06",
+          "durationMs": 100
+        },
+        {
+          "id": "walk_left_07",
+          "durationMs": 100
+        }
+      ],
+      "safeAfter": [
+        0,
+        7
+      ],
+      "next": null
+    },
+    {
+      "id": "walk_right",
+      "loop": true,
+      "frames": [
+        {
+          "id": "walk_right_00",
+          "durationMs": 100
+        },
+        {
+          "id": "walk_right_01",
+          "durationMs": 100
+        },
+        {
+          "id": "walk_right_02",
+          "durationMs": 100
+        },
+        {
+          "id": "walk_right_03",
+          "durationMs": 100
+        },
+        {
+          "id": "walk_right_04",
+          "durationMs": 100
+        },
+        {
+          "id": "walk_right_05",
+          "durationMs": 100
+        },
+        {
+          "id": "walk_right_06",
+          "durationMs": 100
+        },
+        {
+          "id": "walk_right_07",
+          "durationMs": 100
+        }
+      ],
+      "safeAfter": [
+        0,
+        7
+      ],
+      "next": null
+    },
+    {
+      "id": "turn_left",
+      "loop": false,
+      "frames": [
+        {
+          "id": "idle_stand_right",
+          "durationMs": 80
+        },
+        {
+          "id": "turn_left_01",
+          "durationMs": 80
+        },
+        {
+          "id": "idle_stand_front",
+          "durationMs": 80
+        },
+        {
+          "id": "turn_left_03",
+          "durationMs": 80
+        },
+        {
+          "id": "idle_stand_left",
+          "durationMs": 80
+        }
+      ],
+      "safeAfter": [
+        4
+      ],
+      "next": null
+    },
+    {
+      "id": "turn_right",
+      "loop": false,
+      "frames": [
+        {
+          "id": "idle_stand_left",
+          "durationMs": 80
+        },
+        {
+          "id": "turn_left_03",
+          "durationMs": 80
+        },
+        {
+          "id": "idle_stand_front",
+          "durationMs": 80
+        },
+        {
+          "id": "turn_left_01",
+          "durationMs": 80
+        },
+        {
+          "id": "idle_stand_right",
+          "durationMs": 80
+        }
+      ],
+      "safeAfter": [
+        4
+      ],
+      "next": null
+    }
+  ]
+}

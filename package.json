@@ -9,12 +9,12 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "build": "node tools/validate-atlas.mjs assets/atlases/master.json && tsc -p tsconfig.desktop.json && tsc -p tsconfig.json && vite build",
+    "build": "node tools/validate-clips.mjs assets/atlases/clips.json && tsc -p tsconfig.core.json && tsc -p tsconfig.desktop.json && tsc -p tsconfig.json && vite build",
     "dev": "npm run build && electron .",
     "start": "electron .",
     "lint": "eslint .",
     "format": "prettier --write src tests *.ts *.mjs package.json tsconfig*.json",
-    "test": "tsc -p tsconfig.desktop.json && node --test tests/*.test.mjs",
+    "test": "tsc -p tsconfig.core.json && tsc -p tsconfig.desktop.json && node --test tests/*.test.mjs",
     "check": "npm run lint && npm run build && node --test tests/*.test.mjs",
     "smoke": "node tests/smoke.mjs",
     "measure:idle": "node tests/measure-idle.mjs"

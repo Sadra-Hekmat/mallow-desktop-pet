@@ -1,10 +1,23 @@
 import { defineConfig } from "vite";
 import { resolve } from "node:path";
+import manifest from "./assets/atlases/clips.json";
 
 export default defineConfig({
   root: "src/renderer",
   base: "./",
   publicDir: resolve("assets/desktop"),
+  plugins: [
+    {
+      name: "companion-clip-index",
+      generateBundle() {
+        this.emitFile({
+          type: "asset",
+          fileName: "clip-index.json",
+          source: JSON.stringify(manifest.clips.map((clip) => clip.id)),
+        });
+      },
+    },
+  ],
   build: {
     outDir: "../../dist/renderer",
     emptyOutDir: true,

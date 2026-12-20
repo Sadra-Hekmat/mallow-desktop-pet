@@ -12,14 +12,15 @@ Node 24, npm, TypeScript, Electron, Vite, PixiJS, React. Local only. `npm ci` th
 | Path | Purpose |
 |---|---|
 | `src/desktop/` | Main process, geometry, versioned corner placement, tray menu and IPC bridges |
-| `src/renderer/` | Local HTML, React controls, Pixi canvas, styles and bridge declarations |
-| `tests/` | Node atlas/geometry/placement tests, Electron smoke and idle measurement |
+| `src/renderer/` | Local HTML, React controls, Pixi animation renderer, styles and bridge declarations |
+| `src/core/animation/` | Pure TypeScript clip registry and monotonic clock player |
+| `tests/` | Node atlas/clip/player/geometry/placement tests, Electron smoke and idle measurement |
 | `assets/source/references/` | Five original design boards |
-| `assets/source/pixel-art/` | Editable pixel artwork and proof generator |
+| `assets/source/pixel-art/` | Editable master, idle and motion pixel artwork, atlas and proof generator |
 | `assets/sprites/` | Approved master contract and three directional sprite PNGs |
-| `assets/atlases/` | Validated three-pose master PNG and JSON |
+| `assets/atlases/` | Immutable three-pose master plus idle and motion clip atlas and manifest |
 | `assets/desktop/` | Native tray icon copied into the renderer build |
-| `tools/` | Asset validation commands |
+| `tools/` | Master and animation clip validation commands |
 | `docs/` | Current plan, report and Windows checklist |
 | `docs/design/` | Original character and animation specifications |
 | `docs/evidence/` | Screenshots and sprite proofs |
@@ -32,8 +33,8 @@ Node 24, npm, TypeScript, Electron, Vite, PixiJS, React. Local only. `npm ci` th
 
 | Entry | Renderer | Native owner | Actions |
 |---|---|---|---|
-| `pet.html` | pet.ts | main.ts / pet-preload.ts | Animated-ready, click-through static sprite with debug bounds |
-| `settings.html` | settings.tsx | main.ts / preload.ts | Show/hide, corner placement, toggle debug outline, quit |
+| `pet.html` | pet.ts | main.ts / pet-preload.ts | Animated click-through sprite with deterministic idle preview and debug bounds |
+| `settings.html` | settings.tsx | main.ts / preload.ts | Show/hide, corner placement, development-only animation/debug controls, quit |
 
 ## Standing orders
 

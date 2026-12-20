@@ -7,6 +7,7 @@ import {
   type IpcMainInvokeEvent,
 } from "electron";
 import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import {
   requireVisibility,
@@ -46,6 +47,22 @@ async function start() {
     visible: true,
     outline: false,
   };
+  const development = !app.isPackaged;
+  const previewClips: string[] = development
+    ? JSON.parse(
+        readFileSync(join(__dirname, "../renderer/clip-index.json"), "utf8"),
+      )
+    : [];
+  let previewClip: string | null = null;
+  let previewRevision = 0;
+  function runtimeState() {
+    return {
+      visible: state.visible,
+      development,
+      previewClip,
+      previewRevision,
+    };
+  }
   const isolated = {
     sandbox: true,
     contextIsolation: true,
@@ -66,19 +83,24 @@ async function start() {
   pet.setIgnoreMouseEvents(true);
   const settings = new BrowserWindow({
     width: 420,
-    height: 480,
+    height: development ? 620 : 480,
     minWidth: 360,
     minHeight: 420,
     useContentSize: true,
     backgroundColor: "#fcf8f0",
     show: false,
     autoHideMenuBar: true,
-    webPreferences: { ...isolated, preload: join(__dirname, "preload.js") },
+    webPreferences: {
+      ...isolated,
+      preload: join(__dirname, "preload.js"),
+      additionalArguments: development ? ["--mallow-animation-debug"] : [],
+    },
   });
   protect(pet);
   protect(settings);
 
   function placePet() {
+    if (pet.isDestroyed()) return;
     pet.setBounds(
       surfaceBounds(screen.getPrimaryDisplay().workArea, state.corner),
     );
@@ -100,8 +122,12 @@ async function start() {
     if (!settings.isDestroyed())
       settings.webContents.send("companion:state", { ...state });
   }
+  function publishRuntime() {
+    if (!pet.isDestroyed()) pet.webContents.send("pet:runtime", runtimeState());
+  }
   function setVisibility(value: unknown) {
     state.visible = requireVisibility(value);
+    publishRuntime();
     if (state.visible) {
       placePet();
       pet.showInactive();
@@ -143,17 +169,48 @@ async function start() {
       throw new Error("Untrusted caller");
     }
   }
+  ipcMain.handle("pet:get-runtime", (event) => {
+    if (
+      event.sender !== pet.webContents ||
+      event.senderFrame !== pet.webContents.mainFrame ||
+      event.senderFrame.url !== pathToFileURL(paths.pet).href
+    ) {
+      throw new Error("Untrusted pet caller");
+    }
+    return runtimeState();
+  });
+  if (development) {
+    ipcMain.handle("preview:get-clips", (event) => {
+      authorize(event);
+      return { clips: previewClips, selected: previewClip };
+    });
+    ipcMain.handle("preview:play", (event, value: unknown) => {
+      authorize(event);
+      if (
+        value !== null &&
+        (typeof value !== "string" || !previewClips.includes(value))
+      ) {
+        throw new TypeError("Unknown preview clip");
+      }
+      previewClip = value;
+      previewRevision += 1;
+      publishRuntime();
+      return previewClip;
+    });
+  }
   ipcMain.handle("companion:get-state", (event) => {
     authorize(event);
     return { ...state };
   });
-  ipcMain.handle("pet:outline", (event, value: unknown) => {
-    authorize(event);
-    state.outline = requireVisibility(value);
-    pet.webContents.send("pet:outline", state.outline);
-    publish();
-    return state.outline;
-  });
+  if (development) {
+    ipcMain.handle("pet:outline", (event, value: unknown) => {
+      authorize(event);
+      state.outline = requireVisibility(value);
+      pet.webContents.send("pet:outline", state.outline);
+      publish();
+      return state.outline;
+    });
+  }
   ipcMain.handle("pet:corner", (event, value: unknown) => {
     authorize(event);
     const corner = requireCorner(value);
@@ -170,9 +227,10 @@ async function start() {
     authorize(event);
     app.quit();
   });
-  pet.webContents.on("did-finish-load", () =>
-    pet.webContents.send("pet:outline", state.outline),
-  );
+  pet.webContents.on("did-finish-load", () => {
+    pet.webContents.send("pet:outline", state.outline);
+    publishRuntime();
+  });
   await pet.loadFile(paths.pet);
   await settings.loadFile(paths.settings);
   pet.showInactive();

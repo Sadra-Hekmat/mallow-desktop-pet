@@ -1,4 +1,4 @@
-/* global window, getComputedStyle, document, AbortSignal, console, process */
+/* global window, getComputedStyle, document, AbortSignal, console, process, MutationObserver */
 import { _electron as electron } from "playwright-core";
 import assert from "node:assert/strict";
 import { once } from "node:events";
@@ -41,7 +41,7 @@ async function windows(app) {
   );
   pet.setDefaultTimeout(7500);
   settings.setDefaultTimeout(7500);
-  await pet.locator('canvas[data-pose="idle_stand_front"]').waitFor();
+  await pet.locator("canvas[data-clip][data-pose]").waitFor();
   await settings.getByRole("button", { name: "Bottom left" }).waitFor();
   return { pet, settings };
 }
@@ -104,6 +104,130 @@ async function quitByTray(app) {
   await trayClick(app, "quit").catch(() => {});
   const [code] = await exited;
   assert.equal(code, 0);
+}
+
+async function verifyAnimations(pet, settings) {
+  const manifest = JSON.parse(
+    await readFile("assets/atlases/clips.json", "utf8"),
+  );
+  const canvas = pet.locator("canvas");
+  const selector = settings.getByLabel("Choose an animation");
+  await selector.waitFor();
+  assert.deepEqual(
+    await selector
+      .locator("option")
+      .evaluateAll((options) => options.map((option) => option.value)),
+    ["", ...manifest.clips.map((clip) => clip.id)],
+  );
+  const invalid = await settings.evaluate(async () => {
+    try {
+      await window.companion.preview.play("unknown_clip");
+      return false;
+    } catch {
+      return true;
+    }
+  });
+  assert.equal(invalid, true);
+  await pet.evaluate(() => {
+    const canvas = document.querySelector("canvas");
+    window.animationTrace = [];
+    const capture = () =>
+      window.animationTrace.push({
+        clip: canvas.dataset.clip,
+        pose: canvas.dataset.pose,
+        index: Number(canvas.dataset.frameIndex),
+        pivot: canvas.dataset.pivot,
+      });
+    new MutationObserver(capture).observe(canvas, { attributes: true });
+    capture();
+  });
+  const expectedPivot = await canvas.getAttribute("data-pivot");
+  for (const clip of manifest.clips) {
+    await pet.evaluate(() => {
+      window.animationTrace.length = 0;
+    });
+    await selector.selectOption(clip.id);
+    await settings.getByRole("button", { name: "Play", exact: true }).click();
+    await pet.waitForFunction(
+      ({ id, count }) => {
+        const observed = new Set(
+          window.animationTrace
+            .filter((item) => item.clip === id)
+            .map((item) => item.index),
+        );
+        return Array.from({ length: count }, (_, index) => index).every(
+          (index) => observed.has(index),
+        );
+      },
+      { id: clip.id, count: clip.frames.length },
+      { timeout: 10000 },
+    );
+    const trace = await pet.evaluate(() => window.animationTrace);
+    const entries = trace.filter((item) => item.clip === clip.id);
+    assert.ok(
+      entries.every(
+        (item) =>
+          item.pivot === expectedPivot &&
+          item.pose === clip.frames[item.index].id,
+      ),
+    );
+    console.log("Played " + clip.id + " (" + clip.frames.length + " frames)");
+    if (clip.id === "walk_left")
+      await pet.screenshot({
+        path: "dist/pet-walk-preview.png",
+        omitBackground: true,
+      });
+  }
+  await selector.selectOption("");
+  await settings.getByRole("button", { name: "Play", exact: true }).click();
+  await pet.locator('canvas[data-clip="idle_stand"]').waitFor();
+  await pet.evaluate(() => {
+    window.animationTrace.length = 0;
+  });
+  await pet.waitForFunction(
+    () => window.animationTrace.some((item) => item.clip === "idle_blink"),
+    undefined,
+    { timeout: 10000 },
+  );
+  await pet.waitForFunction(
+    () =>
+      window.animationTrace.some(
+        (item, index, trace) =>
+          item.clip === "idle_stand" &&
+          trace.slice(0, index).some((prior) => prior.clip === "idle_blink"),
+      ),
+    undefined,
+    { timeout: 10000 },
+  );
+  await settings
+    .locator(".preview-setting")
+    .screenshot({ path: "dist/animation-selector-preview.png" });
+  const show = settings.getByRole("switch", { name: "Show pet" });
+  await show.click();
+  await pet.waitForFunction(
+    () => document.querySelector("canvas").dataset.paused === "true",
+  );
+  const count = await canvas.getAttribute("data-render-count");
+  await pause(800);
+  assert.equal(
+    await canvas.getAttribute("data-render-count"),
+    count,
+    "Hidden pet should stop drawing",
+  );
+  await show.click();
+  await pet.waitForFunction(
+    () => document.querySelector("canvas").dataset.paused === "false",
+  );
+  await pet.waitForFunction(
+    (previous) =>
+      Number(document.querySelector("canvas").dataset.renderCount) >
+      Number(previous),
+    count,
+    { timeout: 5000 },
+  );
+  console.log(
+    "PASS: every clip and frame selected, fixed pivot, idle returns and hidden timer pause.",
+  );
 }
 
 let app;
@@ -213,6 +337,7 @@ try {
     ),
     true,
   );
+  await verifyAnimations(pet, settings);
   assert.deepEqual(run.errors, []);
   await quitByTray(app);
 

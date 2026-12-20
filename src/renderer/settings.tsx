@@ -33,6 +33,27 @@ function Settings() {
   const [quitting, setQuitting] = useState(false);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [previewClips, setPreviewClips] = useState<string[]>([]);
+  const [selection, setSelection] = useState("");
+  const [playing, setPlaying] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    window.companion.preview
+      ?.getClips()
+      .then((result) => {
+        if (!active) return;
+        setPreviewClips(result.clips);
+        setSelection(result.selected ?? "");
+        setPlaying(result.selected);
+      })
+      .catch(() => {
+        if (active) setError("Could not load animation previews.");
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -161,33 +182,79 @@ function Settings() {
             ))}
           </div>
         </div>
-        <div className="setting-row">
-          <div className="setting-copy">
-            <h3 id="outline-label">Show surface outline</h3>
-            <p id="outline-description">
-              Show the window, body bounds and pivot.
-            </p>
+        {window.companion.setOutline && (
+          <div className="setting-row">
+            <div className="setting-copy">
+              <h3 id="outline-label">Show surface outline</h3>
+              <p id="outline-description">
+                Show the window, body bounds and pivot.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="switch"
+              role="switch"
+              aria-checked={state?.outline ?? false}
+              aria-labelledby="outline-label"
+              aria-describedby="outline-description"
+              disabled={unavailable}
+              onClick={() =>
+                state &&
+                void updateSetting(
+                  () => window.companion.setOutline!(!state.outline),
+                  "Could not update the surface outline. Please try again.",
+                )
+              }
+            >
+              <span className="switch-thumb" />
+            </button>
           </div>
-          <button
-            type="button"
-            className="switch"
-            role="switch"
-            aria-checked={state?.outline ?? false}
-            aria-labelledby="outline-label"
-            aria-describedby="outline-description"
-            disabled={unavailable}
-            onClick={() =>
-              state &&
-              void updateSetting(
-                () => window.companion.setOutline(!state.outline),
-                "Could not update the surface outline. Please try again.",
-              )
-            }
-          >
-            <span className="switch-thumb" />
-          </button>
-        </div>
+        )}
       </section>
+
+      {window.companion.preview && previewClips.length > 0 && (
+        <section className="preview-setting" aria-labelledby="preview-title">
+          <h2 id="preview-title">Animation preview</h2>
+          <label htmlFor="preview-clip">Choose an animation</label>
+          <div className="preview-actions">
+            <select
+              id="preview-clip"
+              value={selection}
+              onChange={(event) => setSelection(event.target.value)}
+              disabled={unavailable}
+            >
+              <option value="">Automatic idle</option>
+              {previewClips.map((id) => (
+                <option value={id} key={id}>
+                  {id.replaceAll("_", " ")}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="quit-button"
+              disabled={unavailable}
+              onClick={() =>
+                void updateSetting(async () => {
+                  const value = await window.companion.preview!.play(
+                    selection || null,
+                  );
+                  setPlaying(value);
+                }, "Could not play animation.")
+              }
+            >
+              Play
+            </button>
+          </div>
+          <p role="status">
+            {playing
+              ? `Selected: ${playing.replaceAll("_", " ")}`
+              : state?.visible
+                ? "Automatic idle running"
+                : "Automatic idle when shown"}
+          </p>
+        </section>
+      )}
 
       {error && (
         <p className="error-message" role="alert">

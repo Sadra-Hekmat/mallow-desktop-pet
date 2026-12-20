@@ -4,7 +4,7 @@
 
 Build an English desktop cat for one person. She names it on first launch. Deliver a private Windows app with cursor play, kisses, belly rubs, reminders and curated fun facts. Android is the next target after Windows acceptance. Website, cloud sync, arbitrary window tracking, a second desktop OS release and personal messages are outside this release.
 
-**Start here.** Read [the latest report](development_report.md) for what actually ran. Use [DEV.md](../DEV.md) for commands. This plan overrides [v1](../plan-v1.md) on scheduling and scope. Keep its useful design detail. Phase 0 passed locally. Phase 1 has approved master artwork, a validated atlas, a working static pet, tray controls and restored corner placement on macOS. See the report for the remaining native input check. Windows CI and the physical laptop are separate checks. Only her laptop is available for physical Windows testing.
+**Start here.** Read [the latest report](development_report.md) for what actually ran. Use [DEV.md](../DEV.md) for commands. This plan overrides [v1](../plan-v1.md) on scheduling and scope. Keep its useful design detail. Phase 0 passed locally. Phase 1 has approved master artwork, tray controls and restored corner placement on macOS. Phase 2 has 15 validated clips, a clock-driven animation player and a development-only preview. See the report for current evidence and the remaining native input check. Windows CI and the physical laptop are separate checks. Only her laptop is available for physical Windows testing.
 
 **How to execute.** Pick the next ID in the report. Work on one unchecked task at a time in order within its phase. Read the indicated source sections. Run the relevant test plus `npm run check` and `npm run smoke` for desktop changes. Add missing automated cases with the feature. Mark a task only when it works. Stop at failed checks or missing owner decisions, record evidence, then fix or ask. Report what changed, what passed, what remains and one next ID. S means one small change. M means a focused session with tests.
 
@@ -92,29 +92,29 @@ Build an English desktop cat for one person. She names it on first launch. Deliv
 
 **Tasks**
 
-- [ ] (S) **P2.1a** Establish the clip manifest below and the validator in `tools/validate-clips.mjs`, plus bad-fixture tests. Keep `master.json` immutable. Add the clip check to the build. Start with the one-frame clip `idle_stand` referencing the accepted frame `idle_stand_front`.
-- [ ] (M) **P2.1b** Draw `idle_stand` and `idle_breathe` (four shared frames, 1600ms loops) and `idle_blink` (5 frames, 250ms one-shot). Reuse the master for open eyes, ground row 58 and pivot (32,59); draw the half-closed and closed eyes. Preview at 1× and 3×. Use the existing palette and no interpolation.
-- [ ] (M) **P2.1c** Draw the left and right ear twitch (4 frames each, 320ms), tail flick (5 frames, 600ms) and clover sway (6 frames, 1200ms) as one-shot clips. The first and last poses must match the neutral standing master. Validate the artwork and timings.
-- [ ] (M) **P2.1d** Draw seated idle (4 frames, 1800ms loop), stand-to-sit and sit-to-stand (6 frames, 660ms each) and look around (8 frames, 1600ms). Start/end at the correct posture, keep ground contact and fix the pivot throughout.
-- [ ] (M) **P2.1e** Draw 6–8 frames each for walk left/right (800ms loop) and 4–6 frames each for turn left/right (400ms one-shot) using the side masters. Preserve lighting and stripe order. The preview walks in place. Actual native movement comes in P4.
-- [ ] (M) **P2.2a** Implement a pure TypeScript clip registry and player in `src/core/animation`. Inject monotonic milliseconds into `advance(nowMs)`, yield the active frame ID, support loop wrap, one-shot completion exactly once, delayed ticks and missing-ID rejection. Create unit tests with direct fake-time advances.
-- [ ] (M) **P2.2b** Implement interruptions only on safe frame boundaries. Keep one pending request, with the latest replacing an older one. Define completion and fallback to standing for invalid requests. Test before/at/after a safe boundary, completion when a delayed tick crosses several frames, and pause/resume without a catch-up burst.
-- [ ] (S) **P2.3a** Load validated animation textures once in the Pixi renderer. Swap frames from the player, keep the same pivot, render only when needed. Add a development-only clip selector in Settings through a narrow, validated IPC channel. Remove the selector and debug commands from packaged release builds.
-- [ ] (M) **P2.3b** Implement a deterministic development idle preview alternating breathing, blink, ear twitch and clover sway, returning to stand. Keep autonomous needs and moods for P3. Update smoke to select each available clip and verify frame transitions. Observe the preview for five minutes and capture CPU/memory, screenshot evidence and any baseline drift.
+- [x] (S) **P2.1a** Establish the clip manifest below and the validator in `tools/validate-clips.mjs`, plus bad-fixture tests. Keep `master.json` immutable. Add the clip check to the build. Start with the one-frame clip `idle_stand` referencing the accepted frame `idle_stand_front`.
+- [x] (M) **P2.1b** Draw `idle_stand` and `idle_breathe` (four shared frames, 1600ms loops) and `idle_blink` (5 frames, 250ms one-shot). Reuse the master for open eyes, ground row 58 and pivot (32,59); draw the half-closed and closed eyes. Preview at 1× and 3×. Use the existing palette and no interpolation.
+- [x] (M) **P2.1c** Draw the left and right ear twitch (4 frames each, 320ms), tail flick (5 frames, 600ms) and clover sway (6 frames, 1200ms) as one-shot clips. The first and last poses must match the neutral standing master. Validate the artwork and timings.
+- [x] (M) **P2.1d** Draw seated idle (4 frames, 1800ms loop), stand-to-sit and sit-to-stand (6 frames, 660ms each) and look around (8 frames, 1600ms). Start/end at the correct posture, keep ground contact and fix the pivot throughout.
+- [x] (M) **P2.1e** Draw 6–8 frames each for walk left/right (800ms loop) and 4–6 frames each for turn left/right (400ms one-shot) using the side masters. Preserve lighting and stripe order. The preview walks in place. Actual native movement comes in P4.
+- [x] (M) **P2.2a** Implement a pure TypeScript clip registry and player in `src/core/animation`. Inject monotonic milliseconds into `advance(nowMs)`, yield the active frame ID, support loop wrap, one-shot completion exactly once, delayed ticks and missing-ID rejection. Create unit tests with direct fake-time advances.
+- [x] (M) **P2.2b** Implement interruptions only on safe frame boundaries. Keep one pending request, with the latest replacing an older one, including an exact safe-boundary tie. Reject invalid external requests without changing the valid state and fall back to idle_stand for an unexpected internal clip ID. Test before/at/after a safe boundary, completion when a delayed tick crosses several frames, and pause/resume without a catch-up burst.
+- [x] (S) **P2.3a** Load validated animation textures once in the Pixi renderer. Swap frames from the player, keep the same pivot, render only when needed. Add a development-only clip selector in Settings through a narrow, validated IPC channel. Remove the selector and debug commands from packaged release builds.
+- [x] (M) **P2.3b** Implement a deterministic development idle preview alternating breathing, blink, ear twitch and clover sway, returning to stand. Keep autonomous needs and moods for P3. Update smoke to select each available clip and verify frame transitions. Observe the preview for five minutes and capture CPU/memory, screenshot evidence and any baseline drift.
 
 **P2 clip contract** — Write `assets/atlases/clips.json` containing `version: 1`, `cell: 64`, `pivot: [32,59]`, a `frames` array and a `clips` array. The master IDs are reserved and loaded unchanged from master.json. Every new frame record has unique `id` (clip_name_00, clip_name_01, etc.), `image` (idle.png or motion.png next to clips.json), integer `x`/`y` on the 64px grid. The sheets use binary-alpha RGBA PNGs with widths/heights divisible by 64 and transparent padding inside each cell. New standing, sitting and walking frames retain a paw or body contact on ground row 58, and every frame shares the master pivot. A clip record has `id`, `loop` (boolean), `frames` (nonempty array of {id, durationMs}), `safeAfter` (zero-based frame indices safe to interrupt), and `next` (clip ID or null). Durations are integer 16–5000ms, total clip length <= 15000ms. Validate all references, unique IDs, grid bounds, nonempty alpha, palette and safe indices. Completed one-shots may transition via next, otherwise hold last frame until the caller requests a valid clip. Use the durations from the manifest, not per-frame counters. Never synthesize missing art. Preserve the existing master validator.
 
-**Scalability notes** — Cache textures once. Share the player between preview and autonomous behavior.
+**Scalability notes** — Cache textures once. Share the player between preview and autonomous behavior. The debug preview uses frame-deadline timers rather than a continuous render loop. The atlas generator deduplicates identical artwork, so 82 frame references use 44 new cells and the three immutable master poses.
 
 **Security checklist**
 
-- [ ] (S) A05/A08. Reject unbounded timings and out-of-range frames. Remove debug controls from packaged builds.
+- [x] (S) A05/A08. Reject unbounded timings and out-of-range frames. Guard debug controls and IPC in packaged builds.
 
 **Definition of Done**
 
-- [ ] (S) Verify each P2 task and the security check.
-- [ ] (S) Pass the Phase 2 test plan.
-- [ ] (S) Record results and next task in `docs/development_report.md`.
+- [x] (S) Verify each P2 task and the security check.
+- [x] (S) Pass the Phase 2 test plan locally. See the [five-minute evidence](evidence/phase-2-idle.json) and final smoke results in the report.
+- [x] (S) Record results and next task in `docs/development_report.md`.
 
 ### Phase 3: Autonomous behavior
 
@@ -126,8 +126,13 @@ Build an English desktop cat for one person. She names it on first launch. Deliv
 
 **Tasks**
 
-- [ ] (M) **P3.1** Implement v1 §§8–10 priorities, bounded moods, cooldowns and transitions in core. Cover pause, interruption and recovery with a fake clock.
-- [ ] (M) **P3.2** Export and validate batch F. Connect the scheduler to the player. Save bounded mood state and recover quietly after suspend or invalid data.
+- [ ] (S) **P3.1a** Implement a pure TypeScript needs model in `src/core/behavior/needs.ts` per v1 §9, with bounded values 0–100, default needs, deterministic 1-second updates and mood hysteresis. Accept elapsed time and typed events as inputs. Cover clamping, sleep recovery, reproducible updates and invalid saved values. Do not query Electron, DOM, mouse or files.
+- [ ] (M) **P3.1b** Implement seeded behavior selection and cooldowns in `src/core/behavior/scheduler.ts` per v1 §§8–10. Define the standing, seated, transition, sleeping, waking and hidden primary states with priorities, required clip IDs and safe transition rules. Select optional actions only at scheduled evaluation times. Test a 30-minute fake-clock replay with two identical seeds, no overlapping primary states and no unbounded backlog on resume.
+- [ ] (M) **P3.2a** Draw and export batch F of v1 §12 (sleepy_yawn, sleep_prepare, sleep_curl, sleep_breathe, wake_gentle, wake_startled). Use the master palette, binary alpha, fixed pivot and row 58 contact. Extend the clip packer, validator and Pixi sheet registry to a specifically allowed sleep.png. Verify sleep begins from the appropriate seated/standing pose and wake returns correctly. Add 1×/3× proofs.
+- [ ] (M) **P3.2b** Replace the development-only fixed idle sequence with the shared scheduler in the pet runtime. Consume player completion events exactly once. Route hide/show and sleep/resume through the scheduler and animation player, pausing timers while hidden and avoiding catch-up. Keep development clip selection for isolated playback. Verify autonomous sitting, looking, sleep and wake on a seeded fast-clock scenario and a five-minute real idle observation.
+- [ ] (M) **P3.2c** Persist needs with versioned local JSON under userData through a main-process-only writer. Validate every field, clamp valid finite values and fall back safely for malformed schemas without overwriting the failed file. Keep a last good copy, test interrupted write and restart, and do not store cursor or private activity history.
+
+**Integration contract** — The pure core takes monotonic timestamps and typed events; it returns one current behavior and optional requested clip ID. The renderer owns the animation player and sends its completed clip IDs to the behavior core. Use the existing safe frame boundaries instead of overriding textures. The main process owns OS sleep/resume and local save events. The default routine must be quiet, with several seconds of rest between optional actions and sleepiness-driven naps. Document initial needs, rates, thresholds and cooldowns in the implementation tests.
 
 **Scalability notes** — One scheduler per pet. Cap elapsed-time catch-up on resume.
 
