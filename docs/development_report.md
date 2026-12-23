@@ -1,10 +1,10 @@
 # Development report
 
-## Where we are · 20 December 2026
+## Where we are · 23 December 2026
 
-**Phase 3 passed locally.** Mallow now chooses her own quiet actions, sits, looks around, gets sleepy, curls up and wakes. Her local needs persist between sessions. The 30-minute deterministic replay and live 21-clip smoke passed. The five-minute autonomous observation passed, covering awake, sit, look, sleep and wake. Phase 1 physical native input and tray checks, plus Windows verification, remain open.
+**Phase 10: the x64 release candidate is built and verified on the Mac. Windows has not run it yet.** Reduced motion, original sound cues, the full regression, the private x64 package, its installer and a packaged-app smoke all pass locally. A two-hour resource run passed with 0.29% mean idle CPU and no memory growth. The next gate is the private GitHub Windows workflow, then her laptop. The executable is unsigned because the official Electron Windows runtime is unsigned.
 
-[Sleep and wake preview](evidence/phase-3-sleep-preview.gif) · [Settings with mood/activity](evidence/phase-3-settings.png) · [Developer guide](../DEV.md) · [Plan](plan.md) · [Windows checks](windows-checks.md)
+[First-run naming](evidence/phase-9-adoption.png) · [Named settings](evidence/phase-9-named.png) · [Desktop controls](evidence/phase-9-settings.png) · [Personalized card](evidence/phase-9-personalized-card.png) · [Native evidence](evidence/phase-9-adoption.json) · [Developer guide](../DEV.md) · [Plan](plan.md) · [Windows checks](windows-checks.md)
 
 | Milestone | Status | What you can see |
 |---|---|---|
@@ -13,9 +13,13 @@
 | 1 · Static pet | Implemented, automated checks pass | Approved front/side art, sharp native sprite, tray, corner restoration; manual OS check open |
 | 2 · Animation player | Implemented, live clip test passed | Breathing, blinking, ear/tail/clover movements, sitting, looking, walking in place and turning |
 | 3 · Autonomous routine | Passed locally | Needs, moods, random quiet routine, sleep/wake and persistence |
-| 4–7 · Movement and interaction | Phase 4 next | Walking, pouncing, clicks, kisses, belly rubs and peeking |
-| 8–9 · Content and adoption | Planned | English reminders, facts, naming and settings |
-| 10 · Windows release | Pending | A tested private package for her laptop |
+| 4 · Desktop movement | Passed locally | Horizontal walking, turns, position reset and display recovery |
+| 5 · Cursor play | Passed locally | Directional tracking, clover wiggle, hit/miss pounces and focus controls |
+| 6 · Affection | Passed locally | Body hit masks, click reactions, kiss approaches, belly invitations and gesture recovery |
+| 7 · Edge behavior | Passed locally | Left, right and bottom peeking, spawn, corner sit, safe recovery and frequency controls |
+| 8 · Content | Passed locally | Local reminders, animated cards and curated English facts |
+| 9 · Adoption | Passed locally | First-run naming, persistent settings, native controls and recovery |
+| 10 · Windows release | Release candidate built; Windows CI and laptop pending | Reduced motion, sound cues, x64 ZIP with per-user installer, rollback and keep/remove uninstall |
 | Android companion | Later | Separate touch experience after Windows acceptance |
 
 ### Decisions to preserve
@@ -27,9 +31,9 @@
 
 ### Next three steps
 
-1. **P4.1a** Build pure desktop work-area and horizontal walking geometry with negative-origin, small-display and scale fixtures.
-2. **P4.1b–P4.1c** Complete run and landing clips, implement target motion using the monotonic clock and bounded movement.
-3. **P4.2a–P4.2b** Wire native horizontal movement and recovery on display changes, with reset position and live smoke.
+1. **P10.2** — Sadra creates the private GitHub repository and pushes. All three Desktop jobs (verify, package, windows-package) must be green. Fix any Windows-only failure and rerun.
+2. **P10.3** — Check Smart App Control on her laptop. Copy the CI-tested `Mallow-win32-x64` ZIP by USB and run the laptop sections of the [Windows sheet](windows-checks.md), including the two-hour observation.
+3. **Hand-over** — Remove test saves with the hand-over reset and record the build hash, OS and results.
 
 Keep the manual click-through and real tray checks open. They require a graphical desktop with computer-use permission or a direct physical test. Repeat them on Windows before release.
 
@@ -247,3 +251,240 @@ A fresh test profile with seed 42, companion visible and Settings hidden, ran fo
 `npm run dev` opens the autonomous pet. `npm run smoke` uses isolated profiles and tests all clips and recovery. `npm run measure:idle` runs the five-minute real-time observation with seed 42 and writes dist/phase-3-idle.json. No new dependencies or paid services. The three independent workers produced pure needs/scheduler, sleep artwork and the storage helper; the coordinator integrated the runtime and verified the app. Next phase is target-based horizontal desktop movement.
 
 **Ready for P4.1a.** Phase 3 test plan passed locally, all P3 tasks checked. Pending physical native input and actual Windows testing remain separate.
+
+## Phase 4 · Desktop movement · 20 December 2026
+
+**Deliverable** — Mallow occasionally turns, walks horizontally along the display's usable bottom edge and rests at her destination. Settings includes Reset position and a walking status.
+
+- [Run and land 1×](evidence/phase-4-run-1x.png) · [3× contact sheet](evidence/phase-4-run-3x.png) · [Art preview GIF](evidence/phase-4-run-preview.gif). The six-frame left and right running loops each take 480ms. The five-frame soft landing takes 400ms and returns to idle. The authored airborne frames have explicitly validated ground-relative rows and grounded transition boundaries. The master, idle, walk, turn and sleep sheet bytes match the original assets. The 24 clips reference 132 frames across 77 new cells and the three master cells.
+- [Reset position in Settings](evidence/phase-4-settings.png). The corner choice persists in the existing versioned placement file. The primary display is selected at launch, and its ID stays active while available. Reset uses the saved corner on the active display. A missing display falls back to the primary display's preferred corner.
+
+### Movement rules
+
+| Rule | Implementation |
+|---|---|
+| Safe horizontal range | `src/core/movement/geometry.ts` uses desktop-independent work-area coordinates, 24 DIP padding when both sides fit, reduced symmetric horizontal padding in constrained areas, and the same bottom margin as corner placement. All endpoints are clamped. |
+| Target and speed | `MotionController` moves up to 120 DIP at 40 DIP/s and reaches the clamped target exactly. Elapsed time is monotonic and capped at 250ms per step. |
+| Autonomous selection | Standing rest and sleep priorities still apply. A walk has a 12% chance at an eligible evaluation and a 60-second cooldown after completion or cancellation. The scheduler chooses only available directions. |
+| Native synchronization | The renderer completes `turn_left` or `turn_right` before requesting the matching walk. Main moves the window with one 25ms timer during travel, validating the active display and clamping every step. The sprite pivot stays fixed. |
+| Interruption | Hide, suspend, preview, reset, corner change and display events cancel native motion. A revision rejects stale requests. Resume returns to a safe animation boundary. |
+| Display recovery | A work-area change clamps the current location and adjusts the square surface if necessary. A removed active display resets placement on an available primary display. |
+
+### Verification evidence
+
+| Check | Evidence | Result |
+|---|---|---|
+| Phase 3 baseline | `npm run check` passed all 86 existing tests before Phase 4. Prior five-minute observation remains recorded above. | Pass |
+| Final build | `npm run check` passed lint, TypeScript, Vite, 24-clip validation and 97 unit tests. | Pass |
+| Core geometry and motion | Seven focused fixtures cover negative origins, work-area exclusions, tiny areas, 100/125/150% scale, both directions, exact target, delay cap, changed bounds and cancellation. | Pass |
+| Scheduler | The original 30-minute seeded replay still passes. A second 10-minute seeded replay verifies movement selection, no overlapping primary behavior, rest, sleep priority and cooldown. | Pass |
+| Native movement | [Trace](evidence/phase-4-movement.json) records left and right turns, 120-DIP real window movement, exact arrival, stable pivot and reset. Hiding an active autonomous walk stops it and showing resumes safely. | Pass on Mac |
+| Recovery and security | Native smoke rejects invalid direction and stale revision, exercises preview/suspend/reset during an active motion, simulates work-area shrink/restoration and removal of the selected display. Preview stays in place. | Pass on Mac |
+| Earlier live features | All 24 clips and frame references play, fixed pivot and debug preview work, hide suspends frames, needs progress after resume and persist on restart, tray and corner restoration and clean quit pass. | Pass on Mac |
+| Physical OS input and Windows | Actual click-through/tray input, physical display disconnection, Windows scaling/taskbar and system suspend remain on the [Windows verification sheet](windows-checks.md). | Pending |
+
+### Operational notes
+
+`npm run dev` opens the new build. Automatic movement is deliberately quiet and short. Development previews play in place. The original sprite assets are intact, and no new dependencies or services were added. The coordinator delegated geometry/controller, artwork and scheduling to three independent workers, integrated the native adapter and renderer, and ran the complete check and smoke. Native smoke uses disposable profiles and cleans up its own app processes. The initial sandboxed launch failed because it lacked native access. The smoke was retried with desktop access, and its cleanup, turn observation and needs-progression waiting were made reliable.
+
+**Ready for P5.1.** All Phase 4 tasks and its local test plan passed. The hardware-specific checks remain open for Windows release acceptance.
+
+## Phase 5 · Cursor play · 20 December 2026
+
+**Deliverable** — A nearby pointer can attract Mallow's attention while the user is idle. She looks toward it, focuses, crouches, wiggles her clover and pounces toward a safe nearby point. She reacts to a successful landing or a playful miss and returns to idle. Settings contains working Cursor play and Focus mode switches.
+
+- [Cursor artwork 1×](evidence/phase-5-cursor-1x.png) · [3× contact sheet](evidence/phase-5-cursor-3x.png) · [Cursor play GIF](evidence/phase-5-cursor-preview.gif). Batch C adds all twelve clips in a separate `cursor.png` atlas. The 36 clips have 200 frame references and 102 unique new cells plus the three master cells. Cursor notice takes 500ms, directional tracks 450–480ms, focus 400ms, crouch 500ms, wiggle 1200ms, pounce 400ms and success/miss landings 600/1000ms. Airborne frames have explicit permitted rows and grounded safe boundaries. Existing master, idle, motion, sleep and run atlas bytes match their previous versions.
+- [Settings](evidence/phase-5-settings.png). Cursor play starts enabled and focus mode starts disabled on a fresh profile. Both preferences are stored independently in versioned `userData/play-settings.json`. Invalid or unreadable preferences disable cursor observation until the user enables it.
+
+### Behavior and privacy rules
+
+| Rule | Implementation |
+|---|---|
+| Pointer proximity | `src/core/movement/cursor.ts` calculates the relative target from the fixed sprite pivot and the native work area in DIP. It recognizes pointers within 200 DIP on the active display. A direction with insufficient clearance can still produce a look-only reaction. |
+| Pounce target | Maximum horizontal travel 160 DIP. A successful target leaves 32 DIP clearance when possible and at most 50 DIP horizontally. A seeded quarter of directional attempts intentionally undershoot at 60% of the target distance. |
+| Activity and cooldown | Only awake standing idle starts a sequence, with the existing sleep/rest priorities. A 60-second cooldown follows each play sequence. Observation requests are limited to eligible standing/anticipation and 400ms intervals. |
+| Idle gate | Main requires at least three seconds of OS inactivity before sampling or pouncing. The OS idle signal conservatively includes all user input. Recent activity interrupts a running pounce. |
+| Animation and motion | `CursorPlaySequence` progresses notice, track, focus, crouch, wiggle and the directional pounce. Main revalidates the target at takeoff and moves the click-through window over approximately 380ms using the shared bounded controller. Landing waits for both animation completion and native motion feedback. A successful landing applies the needs event once. |
+| Privacy and cancellation | Main reads a global pointer only for the current authorized sample, returns a bounded relative cue and stores no global pointer history. Focus, opt-out, hidden, suspend and preview block observation. Display change, focus or lost target cancel anticipation. Main owns all window movement. The pointer remains under normal OS control and no key hooks are installed. |
+
+### Verification evidence
+
+| Check | Evidence | Result |
+|---|---|---|
+| Phase 4 baseline | `npm run check` passed all 97 existing tests before Phase 5. | Pass |
+| Final build | `npm run check` passed lint, TypeScript, Vite, 36-clip validation and 109 unit tests. | Pass |
+| Targeting and sampling policy | Five pure tests cover coordinate conversion, scaling, bounds, same/cross-display cues, intentional hits/misses, recent activity and suppression. | Pass |
+| Play sequence and scheduler | Four tests verify hit/miss animation order, one-shot launch/completion, interrupted and vertical cues, sleep/rest priority, cooldown and pause. Previous seeded behavior tests also pass. | Pass |
+| Preferences | Two tests verify independent controls, local persistence, schema validation and fail-closed loading. Live restart restores both switches. | Pass |
+| Native cursor play | [Trace](evidence/phase-5-cursor.json) records the full notice-to-landing sequences with a fixed synthetic pointer fed into the real Electron adapter. Native left hit traveled 98 DIP, right intentional miss traveled 59 DIP, both landed and returned to idle. Observation stopped for the cooldown. | Pass on Mac |
+| Suppression | Native smoke counts actual adapter pointer reads. Recent activity, opt-out, focus, hide, simulated suspend and preview block reads. Focus during wiggle and simulated cross-display departure end anticipation without a pounce. | Pass on Mac |
+| Earlier live features | All 36 clips play in the selector, the pivot is fixed, both native walks and all Phase 4 recovery paths pass, needs persist on restart and tray/quit behavior passes. | Pass on Mac |
+| Physical OS input and Windows | Real pointer and typing behavior, Windows scaling/taskbar, physical suspend/display changes and the earlier physical click-through and tray checks remain on the [Windows verification sheet](windows-checks.md). | Pending |
+
+### Operational notes
+
+`npm run dev` opens the current pet. Leave the pointer nearby while the pet is awake and idle to see play, or choose an individual clip in the development selector. The three workers implemented batch C artwork, pure targeting and pure scheduling/sequence. The coordinator integrated native sampling and motion, the settings and persistence, and independently ran the entire build and native smoke using isolated profiles. The synthetic pointer test does not move the real OS pointer. No dependencies or paid services were added. The quiet-routine benchmark now disables cursor play in its isolated test profile to preserve the earlier measurement conditions.
+
+**Ready for P6.1.** All Phase 5 tasks and its local test plan passed. Physical Windows acceptance remains open.
+
+## Phase 6 · Clicks, kisses and belly rubs · 21 December 2026
+
+**Deliverable** — A gentle body click produces a friendly response. Repeated clicking warns Mallow and eventually releases capture. A calm hover can invite a kiss with a short bounded approach, or a later belly invitation. She rolls onto her back, responds to strokes on the pale belly and safely rolls away after exit, timeout or overstimulation.
+
+- [Click and kiss art 1×](evidence/phase-6-affection-1x.png) · [3× sheet](evidence/phase-6-affection-3x.png) · [Animation GIF](evidence/phase-6-affection-preview.gif). Batch D and all six kiss clips use `affection.png`.
+- [Belly art 1×](evidence/phase-6-belly-1x.png) · [3× sheet](evidence/phase-6-belly-3x.png) · [Animation GIF](evidence/phase-6-belly-preview.gif). All nine belly clips use `belly.png`. The 55 total clips reference 335 frames, with 156 unique new cells plus the three master cells. Existing artwork remains byte-identical. All belly loop frames preserve the pale interactive rectangle at x36–45, y43–50 in the 64px cell. Visual review found incomplete roll poses in the initial artwork, which were repaired and covered by the new foreground-size validation.
+- [Settings](evidence/phase-6-settings.png). Affection interactions defaults on. The existing play-settings record loads the new preference backward compatibly. Focus pauses all pointer play and affection. Cursor play off still allows direct intentional clicks and disables automatic hover invitations. Development-only buttons trigger either kiss direction and the belly invitation from Automatic routine.
+
+### Interaction and native input rules
+
+| Rule | Implementation |
+|---|---|
+| Body and padding | Build derives binary alpha hit masks directly from the validated frame atlas. Main validates the authorized renderer's current clip/frame and permitted hit mode. Pure `hit-regions.ts` shares sprite-cell conversion with the future touch adapter. Windows uses native opaque-run window shapes when available and uses dynamic gating for the development outline. The dynamic adapter uses forwarded local mouse motion and the native click-through switch. |
+| Input release | `NativeHitGate` defaults to ignored input. A 50ms watchdog checks a dynamic capture only while active. Frame heartbeats renew a two-second lease and stale or invalid input fails through. Hide, focus, opt-out, preview, suspend, native movement, reset and quit release capture. The pet stays unfocusable. No global pointer coordinates are stored. |
+| Clicks | The rolling window is three seconds. One or two clicks play notice and happy, three to five startle, and six or more warn. Nine clicks block capture for three seconds. Click needs events apply once to each accepted click and annoyance naturally decays. An eligible sleeping click uses startled wake. |
+| Kiss | A steady local hover of 1.8 seconds can start a kiss. The shared invitation tracker alternates kiss and belly with a 45-second cooldown and reentry requirement. Directional motion is clamped to the active work area and limited to 64 DIP at 90 DIP/s. Notice, optional trot, prepare, heart contact and recover complete in order. The contact grants affection once. |
+| Belly | Invite, side roll and back roll open the exposed rectangle. The window stays click-through during belly strokes. Valid movement of at least 6 DIP, spaced at least 180ms apart, progresses through light, happy and bliss after 1, 4 and 9 strokes, respectively. Fifteen strokes produce overstimulation and roll-away. Five seconds without valid activity or leaving mid-rub ends the invitation. Each accepted stroke applies the existing affection event. The purr reaction is animated, with sound work scheduled in Phase 10. |
+| Behavior | Active affection suppresses other primary actions, establishes a rest and clears the nearby-cursor mood signal on completion or pause. Clicks during moving or incompatible poses pass through. The native movement controller remains the only owner of screen position. Cancellation invalidates old requests and restores a safe idle state. |
+
+### Verification evidence
+
+| Check | Evidence | Result |
+|---|---|---|
+| Phase 5 baseline | `npm run check` passed all 109 tests before Phase 6. | Pass |
+| Build and art | `npm run check` passed lint, TypeScript, Vite, 55-clip validation and 125 unit tests. Deterministic alpha masks are generated at build time. Foreground-size regression and exposed belly region tests verify the corrected art. | Pass |
+| Core interaction rules | Click tiers, cooldown, hover stability/reentry, kiss completion and cancellation, belly gesture thresholds, timeout, overstimulation, scheduler ownership and prior needs tests pass. | Pass |
+| Input geometry and gate | Seven focused tests cover binary alpha, local scaling, belly classification, Windows native shape rectangles and outline fallback through fixtures, dynamic release, stationary mouse capture and lease expiration. | Pass |
+| Native local click flow | The Mac smoke opens a disposable editor beneath the companion, sends local input to the renderer, checks the real native gate's ignored/captured transitions, confirms padding rejection, gentle and repeated reactions, recovery, unfocusable state and hide/focus release. | Pass with synthetic input |
+| Native kiss flow | [Interaction trace](evidence/phase-6-affection.json) records natural calm hover left approach (26 DIP) and deterministic right approach (48 DIP), notice to recovery and interruption. | Pass on Mac |
+| Native belly flow | The same trace records outside-region rejection, light/happy/bliss, overstimulation, leaving mid-rub, inactivity timeout, hide recovery and control release. | Pass on Mac |
+| Prior phases | Complete native smoke plays every clip, verifies fixed pivot, needs restore, native walks, cursor hit/miss, display recovery, focus/opt-out and quit. | Pass on Mac |
+| Physical click routing and Windows | Mac accessibility trust and synthetic OS event access checks both returned false. The native smoke uses synthetic local events and verifies the actual Electron gate, with physical cross-window click routing, Windows shape behavior, taskbar/scaling, actual suspend, tray click and target laptop acceptance open on the [Windows verification sheet](windows-checks.md). | Pending |
+
+### Operational notes
+
+`npm run dev` launches the current pet. Click the body, rest the pointer calmly over the awake sprite or use the three development affection buttons. `npm run smoke` exercises all prior and current flows. `node tests/smoke.mjs --affection-only` runs the focused interaction suite against the last build. The coordinator delegated click/kiss artwork, belly artwork, pure interaction scheduling and hit-mask input gate work, integrated the files, reviewed the artwork and independently ran verification. Test profiles and the editor are disposable. No user pointer was moved by the test fixture, and no new dependencies or paid services were added.
+
+**Ready for P7.1.** Phase 6 implementation and local automated/native-adapter test plan passed. Physical input and Windows acceptance remain open and must be observed before release.
+
+
+## Phase 7 · Desktop edge behavior · 22 December 2026
+
+**Deliverable** — Left, right and bottom peeks, desktop entrances, retreat and corner rest. Mallow has a persistent Off, Occasional or Frequent setting and stops edge behavior in Focus mode.
+
+- [Edge art 1×](evidence/phase-7-edges-1x.png) · [3× sheet](evidence/phase-7-edges-3x.png) · [Animated preview](evidence/phase-7-edges-preview.gif). Batch E adds 14 clips on `edges.png`. The manifest now has 69 clips, 485 frame references and 201 unique new cells plus the three master poses. Previous artwork is preserved. The validator permits intentional clipping only on the designated edge of the corresponding edge frame.
+- The window remains fully inside its display work area. It sits flush with the selected boundary while the art simulates offscreen hiding. Natural left/right peeks are eligible within 48 DIP of the respective corner; the bottom edge is eligible along the usable horizontal range. Normal recovery uses the 24-DIP margin, shrunk for constrained displays.
+- A peek runs hide, emergence, a 1.2-second hold, retreat, a 250ms hidden interval and a full spawn. At a corner, the pet returns to safe bounds and sits for 1.6 seconds. Startup and show entrances use the bottom spawn when the frequency permits. Off disables those automatic entrances. Occasional is the default for new and existing valid profiles, with a 120-second minimum autonomous cooldown; Frequent uses 60 seconds. Development-only explicit triggers support all three directions.
+- Main owns display geometry and validates the edge, request kind, revision and optional one-time trigger. The native edge session releases input capture, blocks walking and cursor sampling, and has a 12-second recovery watchdog. Reset, hide, focus, frequency changes, suspend and display removal cancel active motion and restore safe bounds. If the selected display disappears, recovery uses the preferred corner on the available primary display. Edge behavior reads the companion position and screen work area. No other-window inspection or tracking is present.
+
+### Verification
+
+| Check | Evidence | Result |
+|---|---|---|
+| Phase 6 baseline | `npm run check` passed 125 tests before edge work. | Pass |
+| Art and build | Manifest validation, source art review, lint, TypeScript, Vite and all 139 automated tests (`npm run check`). | Pass |
+| Core behavior | Geometry tests cover constrained displays, negative origins, edge alignment and safe recovery. Clock-driven playback completes each authored hide/peek/retreat/spawn sequence. Scheduler tests cover priority, cooldown and opt-out. | Pass |
+| Simulated main integration | `tests/edge-native-adapter.test.mjs` runs the compiled Electron main's real handlers against simulated windows and screen events. Checks all three flush bounds, recovery, stale and unauthorized requests, input release, no pointer observations, reset, focus, display removal and metrics change, frequency and watchdog recovery. | Pass, simulated |
+| Native desktop smoke | `node tests/smoke.mjs --edge-only` passed on macOS after fixing a native inward window shift at the screen boundary. All three peeks, retreat, safe recovery, focus/reset, simulated display removal, show/startup entrances and frequency preferences passed. [Trace](evidence/phase-7-edges.json) · [Settings](evidence/phase-7-settings.png). `npm run smoke` also passed all 69 clips and prior-phase native regression. | Pass |
+| Windows and physical input | Actual native interaction, Windows work-area behavior, physical suspend, click routing and laptop acceptance require a graphical session and target device evidence. | Pending |
+
+The coordinator delegated edge artwork, geometry and preference work, and core scheduling to independent workers. Integrated the native session and renderer, reviewed artwork, and ran the automated checks. No new dependencies or external services were added.
+
+**Phase 7 passed locally on macOS 15.8.3.** Native smoke initially detected an asynchronous 57-DIP inward shift after a flush left placement. The pet now enables Electron’s macOS larger-than-screen geometry option while main continues to bound all requested positions to the work area. Both the focused and prior-phase native smoke passed. Physical click routing, tray interaction and Windows hardware acceptance remain open.
+
+## Phase 8 · Reminders and fun facts · 22 December 2026
+
+**Deliverable** — A local editor for one-time and daily reminders and a small native card displayed beside Mallow. The cat holds a sign, waits, acknowledges Done, and recovers after Dismiss or Snooze. A separate fact preference enables short English content from the reviewed local library.
+
+- [Content animation preview](evidence/phase-8-content-preview.gif) · [3× art](evidence/phase-8-content-3x.png). Batch G adds seven clips on `content.png`. The manifest contains 76 clips, 532 frame references, and 226 unique new cells plus the three master poses. The approved pivot, palette and master sprites are preserved.
+- The editor supports up to 100 reminders, 100-character titles and 500-character optional notes. One-time dates and daily times use local wall time. Daily occurrence identity uses the local date. A missing spring-forward time advances through the gap, and a repeated fall-back hour is delivered once. Done and Dismiss consume the occurrence. Snooze retains the same occurrence ID and schedules five minutes later from the card. Actions and schedule edits are saved atomically before UI confirmation.
+- The main process uses one next-due timer with a maximum 60-second recheck for wall-clock or time-zone changes. On restart or resume, overdue occurrences coalesce into one quiet prompt. Other missed occurrences are recorded as dismissed and their future daily schedules resume. If the app exits with an unacted card, it can retry that occurrence quietly once on restart. A hidden reminder can use a silent native notification with generic text. Focus mode defers reminders and suppresses facts.
+- Facts default to enabled, three per local day and 30-minute spacing, with no repeats within seven days. The local [fact library](../assets/content/facts.json) has 12 reviewed facts across animals, nature, science and space with source names and URLs. Category, cap, off switch and bounded history persist. Facts wait for at least 10 seconds of OS inactivity, yield to reminders, and close after 30 seconds if unattended. Fact history and settings are versioned and backed up.
+- Reminders, facts and card actions are validated in the main process. The isolated local React cards render text literally and use a strict CSP. The card appears without requesting focus and hides on action. Content pauses competing pet actions and releases body capture. Logs contain generic failure messages. Personal reminder titles or notes are excluded from native notifications; no runtime network requests or services were added.
+
+### Verification
+
+| Check | Evidence | Result |
+|---|---|---|
+| Phase 7 baseline | `npm run check` passed 139 tests; focused native edge and prior-phase full smoke passed. | Pass |
+| Build and art | Validated 76 clips. Inspected authored content poses and preview. `npm run check` passed lint, TypeScript, Vite and all 152 automated tests. | Pass |
+| Reminder clock and storage | Fake time validates one-time delivery, snooze, restart retry, quiet coalescing, invalid input, daily recurrence, local time-zone change and both DST transitions. | Pass |
+| Fact rules and storage | Tests cover the reviewed library schema, initial delay, category filter, focus, activity, reminder priority, off switch, cap across local midnight, one-fact library, malformed data and restart. | Pass |
+| Card reactions | Player tests traverse presentation into wait loops, every action into idle and reject invalid card/action combinations. | Pass |
+| Native content | Focused `node tests/smoke.mjs --content-only` and the expanded content test in `npm run smoke` passed editor, literal text, native cards, snooze, Done, Dismiss, synthetic suspend/resume, focus and recent input suppression, reminder priority, category filter, fact opt-out and restart. [Trace](evidence/phase-8-content.json) · [Reminder](evidence/phase-8-reminder.png) · [Fact](evidence/phase-8-fact.png) · [Settings](evidence/phase-8-settings.png). | Pass |
+| Full regression | `npm run smoke` exited 0 on macOS 15.8.3, playing every frame of 76 clips and exercising prior native movement, cursor play, affection, edge peeks, content, settings and restart. | Pass |
+| Windows and physical input | Actual hardware suspend, desktop click routing, tray, native notification display and keyboard focus with external apps remain to be observed. | Pending |
+
+The coordinator split the reminder domain and persistence, content artwork, and fact library/selection into independent jobs. It integrated the settings editor, main-process delivery and card renderer, reviewed sources and art, added integration checks and reran the local build and desktop tests.
+
+**Ready for P9.1.** All Phase 8 local requirements passed. Reminder saves preserve damaged files and use atomic replacement; a last-good reminder recovery policy and cross-version migration remain part of P9.3. Physical input, notification delivery, Windows CI and laptop acceptance remain open.
+
+## Phase 9 · Adoption, settings and recovery · 22 December 2026
+
+**Deliverable** — A fresh profile offers English naming in Settings. The recipient can rename the pet at any time. The name is trimmed, limited to 32 graphemes, and used in Settings, tray and content cards as literal text. The internal product identity, file paths and operation IDs stay stable.
+
+- The settings schema holds name, 2×/3×/4× size, preferred monitor/corner, always-on-top, visibility, pause, cursor play, pounce, click interactions, edge frequency, focus, reminders, mute, volume and launch at login. Facts retain their independent content preferences. Default scale is 3×, sound muted at 50%, login off and the adoption name unset. A user-triggered chime previews volume in Settings; regular sound tuning and device audibility are P10.1.
+- Main owns `settings.json`, migration from earlier placement and play-preference files, bounded validation, atomic writes and a previous-valid backup. Damaged files are archived before replacement. If neither canonical copy is valid, conservative settings disable direct interactions, peeks and reminders. Needs and fact state restore a good backup; reminder backup recovery preserves the latest committed occurrence actions and avoids resurrection of deleted entries.
+- The sprite layout is shared by the renderer, native hit masks, cursor pivot and edge offsets. The chosen scale is clamped to the available work area. Preferred monitor removal safely falls back to primary, and reattachment restores the preferred display. Pause resets a clipped or airborne pose to visible idle, blocks native movement, pointer sampling and content, and survives restart.
+- Tray controls include show/hide, pause/resume, Focus, Reset position, Settings and Quit. The Focus accelerator is registered when available and released on exit. The app writes a Windows login item only on explicit opt-in in a packaged Windows build. The login adapter verifies the operating-system state and rolls back if saving fails. There is no registry write in development smoke. [Electron login-item reference](https://www.electronjs.org/docs/latest/api/app#appsetloginitemsettingssettings-macos-windows) · [Global shortcut reference](https://www.electronjs.org/docs/latest/api/global-shortcut).
+- Uninstall choice behavior is implemented as a bounded profile cleanup helper. Keep leaves test data intact. Remove deletes recognized app-owned data, backups, invalid archives and temp saves from the supplied directory, preserving unknown files, symlinks and the directory itself. The actual installer integration and physical Windows acceptance remain in P10.2–P10.3.
+
+### Verification
+
+| Check | Evidence | Result |
+|---|---|---|
+| Phase 8 baseline | Fresh `npm run check` passed 152 automated tests, and Phase 8 full smoke evidence was present. | Pass |
+| Automated checks | `npm run check` passed lint, TypeScript, Vite, 76 atlas clips and 162 tests. | Pass |
+| Name and migration | Grapheme/Unicode/markup validation, malformed input, original legacy bytes, interrupted temp writes, canonical restore, corrupt-file archival and conservative fallback. | Pass |
+| Geometry and settings | 2×/3×/4× pivots, hit masks, constrained/negative-origin displays, preferred display simulated removal/return, pause, pounce opt-out, Focus callback, login adapter rollback and cleanup policy. | Pass |
+| Native adoption | `node tests/smoke.mjs --adoption-only` passed fresh name offer, blank/long rejection, markup-like name, card attribution, rename, native 2× and 4× sizing, pause, topmost, volume sample control, reminder opt-out, tray, restart and corrupt-settings recovery. [Trace](evidence/phase-9-adoption.json) · [Adoption UI](evidence/phase-9-adoption.png) · [Named UI](evidence/phase-9-named.png) · [Controls](evidence/phase-9-settings.png) · [Card](evidence/phase-9-personalized-card.png). | Pass |
+| Full native regression | The initial full smoke caught a work-area shrink regression caused by stale primary-display geometry. Main now resolves the selected ID against the latest display list. The automated adapter covers stale geometry. The corrected `npm run smoke` exited 0 on macOS 15.8.3, playing all 76 clips and passing every earlier native interaction plus expanded adoption and content. | Pass |
+| Packaged Windows | Actual login item, uninstall, device scaling, audio, physical input and keyboard shortcut behavior on target hardware. | Pending |
+
+The orchestrator delegated settings persistence and recovery, scale geometry, and renderer settings controls independently. Integrated main/IPC, tray, native pause and playback, login adapter, reviewed the UI and ran the test suites personally.
+
+**Ready for P10.1.** All Phase 9 local implementation and verification gates passed. The 162-test automated suite and full 76-clip native smoke passed. Actual login registration and uninstall require the packaged Windows app. Complete physical input, audio and device validation before gift delivery.
+
+## Phase 10 · Windows release candidate · 22–23 December 2026
+
+**Status** — The x64 release candidate is built and verified locally. The two-hour resource run passed on the Mac (idle CPU 0.29% mean, memory flat). The Windows CI workflow is written but has not run, and the laptop acceptance has not started. The release gate stays closed until both pass.
+
+### Decisions · 23 December 2026
+
+- **Target architecture: Windows x64.** Confirmed by Sadra. Only the x64 package is built.
+- **Signing: unsigned, with the cat icon.** Sadra first chose to keep Electron’s signature. Inspection then showed the official Electron 45.8.2 Windows binaries carry no Authenticode signature. Only Microsoft’s `d3dcompiler_47.dll` is signed. Stamping the icon therefore loses nothing, so the approved icon stays. A real signature needs a code-signing certificate. Without one, SmartScreen may warn about downloaded copies, and Smart App Control blocks the app if it is on. The laptop sheet checks Smart App Control first and copies the ZIP by USB.
+- **Windows verification route: private GitHub repository with Windows CI.** Sadra will create the repository and push. The workflow tests the exact ZIP that goes on the laptop.
+- **Git: Sadra commits.** No co-author lines.
+
+### Implementation
+
+- Reduced motion is a persistent opt-in preference migrated from the earlier canonical v1 settings. It cancels native movement and returns safely from a clipped or airborne pose. Autonomous walking, pounces, pointer observation, edge peeks and automatic affection invitations are suppressed. Quiet stationary idle and sleep remain, direct clicks can affect needs without abrupt reaction clips, and reminder/fact cards remain usable without pet presentation animation.
+- Five original synthesized short audio cues accompany selected action transitions, with an eight-second minimum cooldown, bounded gain and immediate cancellation on mute, zero volume, hide, pause, suspend, focus, reduced motion or preview. Default sound remains muted. The waveforms are authored procedurally at 24 kHz with smooth tapering, peak below 0.1 full scale and no sampled recordings, external services or third-party audio rights. Each cue’s audio context closes when the cue ends or is cancelled.
+- Packaged windows disable DevTools and development-only handlers. All 28 packaged IPC handlers rejected forged window, frame and URL in a test adapter, and malformed names/settings were rejected. A clean build removes only generated core, desktop and renderer trees. The package staging allowlist rejects private fixture JSON/keys, omits the development clip index, preserves Electron licenses and generates production dependency license notices. Pinned packaging-only `resedit@3.1.1` places the approved 16px/64px art in the executable. The runtime input is verified against the official SHA-256 manifest. [Official Electron release](https://github.com/electron/electron/releases/tag/v45.8.2) · [Resource editor](https://github.com/jet2jet/resedit-js).
+- The per-user installer (`Mallow.ps1` in the ZIP) verifies every manifest-listed file hash before moving or removing anything. It keeps one previous version for rollback with a profile checkpoint, offers keep/remove data on uninstall, removes the login entry only when it exactly matches, and preserves unrelated files. On 23 December it gained optional `-Data`, `-Saves` and `-NoPause` answers for automation, a readable result that waits for Enter, exit codes, and automatic replacement of an older retained version on a second update. A failed move now restores the old version only when that run moved it.
+- `tests/packaged-smoke.mjs` drives a packaged build on an isolated profile. `.github/workflows/desktop.yml` now has three jobs: Windows development check and smoke, an Ubuntu x64 package build, and a Windows job that installs, smoke-tests, updates, rolls back and uninstalls that exact ZIP.
+
+### Verification
+
+| Check | Evidence | Result |
+|---|---|---|
+| Automated checks | `npm run check` passed lint, build, 76 atlas clips and 172 tests, including reduced-motion migration, cue behavior, package integrity/ICO fixtures and packaged IPC. Rerun after the two-hour run on 23 December: lint, build and 172/172 tests pass, the rebuilt `dist` matches the measured fingerprint `bfd08b3…`, and `npm run smoke` exits 0 with all 21 suites passing. | Pass |
+| Full desktop regression | `npm run smoke` on macOS 15 exited 0 on 23 December: all 76 clips, movement, cursor play, affection, edges, content, adoption and release (reduced motion, audible output, mute). This closes the regression row left pending on 22 December. | Pass on Mac |
+| Focused release smoke | Reduced-motion interruption, native movement and cursor suppression, reminder accessibility, setting persistence and audible output/mute. [Trace](evidence/phase-10-release-smoke.json) · [Settings](evidence/phase-10-reduced-motion.png). | Pass on Mac |
+| Two-hour resource run | `npm run measure:release` on macOS 15.8 (x64) ran for 7,200 s on build `bfd08b3…`, taking 240 samples 30 s apart. Settings: 3× scale, muted, cursor play and content off, with 18 controlled kiss, belly and edge bursts. Idle CPU averaged 0.29% (peak 0.92%) and never exceeded 3%. Active samples averaged 0.41% (peak 0.92%). Memory (working set) peaked at 337 MiB in the first 15 minutes, settled at 276–304 MiB and ended at 301 MiB, so it did not grow continuously. Synthetic suspend/resume at 900 s and 6,900 s kept paused frames stable and resumed within 3 ms. Idle sample responses stayed under 56 ms. The 18 interactions started their reaction clip within 55–1,180 ms, which includes waiting for the current clip to finish. The run played 38 clips and 27 walks with the pivot unchanged. A first attempt stopped at 840 s because the pet was quit by hand. The harness now records the app's exit and no longer hides that cause. [Trace](evidence/phase-10-resources.json). | Pass on Mac |
+| Dependency audit | `npm audit` on 23 December: 0 advisories across 188 packages (16 production). [Audit result](evidence/phase-10-dependency-audit.json). | Pass |
+| Package contents | `npm run package:windows -- x64 …` from the checksum-verified official runtime (`9955892…be3b3`). 148 entries: Electron runtime and licenses, compiled app, renderer assets, icon, notices, installer and instructions. No source maps, tests, fixtures, keys, evidence or development clip index. Only `file:` URLs are loaded. Local build `release/Mallow-0.1.0-win32-x64.zip`, SHA-256 `d441ca14b4b09e71e0ccfe776eb696facbc323d2c81d4e9e23f0c45fd83db071`. The CI artifact will have its own hash because ZIP timestamps differ. Use the CI hash for the laptop. | Pass |
+| Packaged app (macOS packaged-like) | `node tests/packaged-smoke.mjs` against an Electron.app renamed to Mallow with the staged app: packaged mode, isolated profile, no dev bridge, DevTools refused, naming, tray quit with exit 0, relaunch restores the name, 20 local `file:` requests and zero network requests from any session. Ran twice ([trace](evidence/phase-10-packaged-smoke-mac.json)). The first version of the test raced the initial page load. It now reloads Settings after attaching listeners and adds a main-process network guard. | Pass on Mac |
+| Installer logic | `tests/windows-installer.test.ps1` under PowerShell 7.4.6 on macOS: 11 of 12 scenarios pass. They cover fresh install, refused tampered and unexpected source files, update with checkpoint, a third install replacing the older previous, rollback with restore and keep, an unknown file blocking uninstall, uninstall keep and remove, and a refused linked path. The registry scenario runs only on Windows. With the hash check deliberately disabled, scenario 2 failed, so the harness detects real defects. The real ZIP also installed (130 hash-verified files), updated, rolled back and uninstalled. Windows PowerShell 5.1 runs in CI. | Pass on Mac |
+| Windows CI | Workflow written. No hosted run yet. | Pending |
+| Windows laptop | Install, SmartScreen/Smart App Control, offline start, click routing, tray, sound, real login, sleep, scaling and two-hour observation. | Pending |
+
+### Remaining
+
+| Item | Severity | Required action | Owner |
+|---|---|---|---|
+| No Windows run of any kind yet | High | Push to the private repository and get all three Desktop jobs green | Sadra pushes; next session fixes failures |
+| Unsigned executable | Medium | Check Smart App Control on the laptop first. If it is on, decide about a code-signing certificate | Sadra |
+| Physical acceptance | High | Laptop sections of the [Windows sheet](windows-checks.md), then the hand-over reset | Sadra on her laptop |
+| Uninstall with remove leaves empty owned backup folders and the installer script in `%LOCALAPPDATA%\Mallow-Gift` | Low | Harmless; reinstall reuses the folder. Remove it by hand if wanted | Later |
+
+**Next task: P10.2 (Windows CI run), then P10.3.**

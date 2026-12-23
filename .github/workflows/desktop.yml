@@ -1,11 +1,12 @@
 name: Desktop
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
   verify:
+    # Development build: lint, unit tests and the full native smoke on Windows.
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -15,3 +16,113 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run smoke
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-smoke-evidence
+          path: |
+            dist/*.json
+            dist/*.png
+          if-no-files-found: ignore
+
+  package:
+    # Builds the private x64 ZIP from the verified official Electron runtime.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Download official Electron runtime and checksums
+        run: |
+          version=$(node -p "require('./package.json').devDependencies.electron")
+          base="https://github.com/electron/electron/releases/download/v$version"
+          curl -sSLf -o "$RUNNER_TEMP/SHASUMS256.txt" "$base/SHASUMS256.txt"
+          curl -sSLf -o "$RUNNER_TEMP/electron-v$version-win32-x64.zip" "$base/electron-v$version-win32-x64.zip"
+          echo "ELECTRON_ZIP=$RUNNER_TEMP/electron-v$version-win32-x64.zip" >> "$GITHUB_ENV"
+      - run: node tools/package-windows.mjs x64 "$ELECTRON_ZIP" "$RUNNER_TEMP/SHASUMS256.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mallow-win32-x64
+          path: release/
+          if-no-files-found: error
+
+  windows-package:
+    # Installs, launches, updates, rolls back and uninstalls the exact ZIP above.
+    needs: package
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: Mallow-win32-x64
+          path: release
+      - name: Verify package hash and extract
+        shell: powershell
+        run: |
+          $zip = Get-ChildItem release -Filter 'Mallow-*-win32-x64.zip' | Select-Object -First 1
+          if (!$zip) { throw 'Package ZIP missing' }
+          $expected = (Get-Content -LiteralPath "$($zip.FullName).sha256" -Raw).Split(' ')[0].Trim()
+          $actual = (Get-FileHash -LiteralPath $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -cne $expected) { throw "Package hash mismatch: $actual" }
+          Expand-Archive -LiteralPath $zip.FullName -DestinationPath "$env:RUNNER_TEMP\pkg"
+          Write-Host "Package $($zip.Name) SHA-256 $actual"
+      - name: Installer logic on synthetic packages (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          .\tests\windows-installer.test.ps1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Per-user install of the real package
+        shell: powershell
+        run: |
+          & "$env:RUNNER_TEMP\pkg\Mallow\Mallow.ps1" -Action Install -NoPause
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $exe = Join-Path $env:LOCALAPPDATA 'Mallow-Gift\current\Mallow.exe'
+          if (!(Test-Path -LiteralPath $exe)) { throw 'Installed executable missing' }
+          $info = (Get-Item -LiteralPath $exe).VersionInfo
+          if ($info.ProductName -cne 'Mallow') { throw "Unexpected product name: $($info.ProductName)" }
+          $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'Mallow.lnk'
+          if (!(Test-Path -LiteralPath $link)) { throw 'Start menu shortcut missing' }
+          $sig = Get-AuthenticodeSignature -LiteralPath $exe
+          Write-Host "Installed $($info.ProductName) $($info.FileVersion); signature status: $($sig.Status)"
+      - name: Packaged app smoke (isolated profile)
+        run: node tests/packaged-smoke.mjs --executable "$env:LOCALAPPDATA\Mallow-Gift\current\Mallow.exe" --output dist/phase-10-packaged-smoke.json
+      - name: Update, rollback and uninstall with synthetic saves
+        shell: powershell
+        run: |
+          $root = Join-Path $env:LOCALAPPDATA 'Mallow-Gift'
+          $saves = Join-Path $env:APPDATA 'Mallow'
+          New-Item -ItemType Directory -Force -Path $saves | Out-Null
+          Set-Content -LiteralPath (Join-Path $saves 'settings.json') -Value '{"synthetic":1}'
+          Set-Content -LiteralPath (Join-Path $saves 'needs.json.bak') -Value '{"synthetic":1}'
+          Set-Content -LiteralPath (Join-Path $saves 'unrelated.txt') -Value 'keep me'
+          & "$env:RUNNER_TEMP\pkg\Mallow\Mallow.ps1" -Action Install -NoPause
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (!(Test-Path -LiteralPath "$root\previous\Mallow.exe")) { throw 'Update did not retain the previous version' }
+          Set-Content -LiteralPath (Join-Path $saves 'settings.json') -Value '{"synthetic":2}'
+          & "$root\Mallow.ps1" -Action Rollback -Saves restore -NoPause
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ((Get-Content -LiteralPath (Join-Path $saves 'settings.json') -Raw).Trim() -cne '{"synthetic":1}') { throw 'Rollback did not restore the checkpoint' }
+          & "$root\Mallow.ps1" -Action Uninstall -Data remove -NoPause
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($path in @("$root\current", "$root\previous", (Join-Path ([Environment]::GetFolderPath('Programs')) 'Mallow.lnk'), (Join-Path $saves 'settings.json'), (Join-Path $saves 'needs.json.bak'))) {
+            if (Test-Path -LiteralPath $path) { throw "Uninstall left $path" }
+          }
+          if (!(Test-Path -LiteralPath (Join-Path $saves 'unrelated.txt'))) { throw 'Uninstall removed an unrelated file' }
+          Write-Host 'Update, rollback and uninstall passed'
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-package-evidence
+          path: dist/phase-10-packaged-smoke.json
+          if-no-files-found: ignore

@@ -12,7 +12,33 @@ import {
 
 const CELL = 64;
 const BASELINE = 58;
-const SHEETS = new Set(["idle.png", "motion.png", "sleep.png"]);
+const SHEETS = new Set([
+  "idle.png",
+  "motion.png",
+  "sleep.png",
+  "run.png",
+  "cursor.png",
+  "affection.png",
+  "belly.png",
+  "edges.png",
+  "content.png",
+]);
+// Only these authored airborne poses may leave the fixed ground row.
+const AIRBORNE_ROWS = new Map([
+  ["run_left_02", 55],
+  ["run_left_03", 53],
+  ["run_left_04", 56],
+  ["run_right_02", 55],
+  ["run_right_03", 53],
+  ["run_right_04", 56],
+  ["land_soft_00", 54],
+  ["pounce_left_02", 52],
+  ["pounce_left_03", 50],
+  ["pounce_left_04", 53],
+  ["pounce_right_02", 51],
+  ["pounce_right_03", 50],
+  ["pounce_right_04", 53],
+]);
 const PALETTE = new Set([
   0x533523, 0x89523a, 0xf3d7a6, 0xfff0cf, 0xd9ae7b, 0xc7764e, 0xe98e78,
   0xf2a17f, 0x55752f, 0x7fa43f, 0xaacb55, 0x6f6030, 0xb85c58, 0xe37c72,
@@ -28,7 +54,23 @@ function localFile(directory, name) {
 }
 
 function validateFramePixels(frame, { width, pixels }) {
+  const edge =
+    frame.image === "edges.png"
+      ? /^edge_(?:peek|spawn|retreat|hide)_(left|right|bottom)_\d{2,}$/.exec(
+          frame.id,
+        )?.[1]
+      : undefined;
+  const onAllowedBorder = (x, y) =>
+    (edge === "left" && x === 0) ||
+    (edge === "right" && x === CELL - 1) ||
+    (edge === "bottom" && y === CELL - 1);
+  const occupied = new Set();
+  let clipped = false;
   let lowestOpaqueRow = -1;
+  let opaqueCount = 0;
+  let minX = CELL,
+    maxX = -1,
+    minY = CELL;
   for (let y = 0; y < CELL; y++) {
     for (let x = 0; x < CELL; x++) {
       const offset = ((frame.y + y) * width + frame.x + x) * 4;
@@ -39,11 +81,22 @@ function validateFramePixels(frame, { width, pixels }) {
       );
       if (x === 0 || x === CELL - 1 || y === 0 || y === CELL - 1) {
         requireCondition(
-          alpha === 0,
+          alpha === 0 ||
+            (onAllowedBorder(x, y) &&
+              y !== 0 &&
+              (x !== 0 || edge === "left") &&
+              (x !== CELL - 1 || edge === "right") &&
+              (y !== CELL - 1 || edge === "bottom")),
           `Nontransparent cell border in ${frame.id}`,
         );
       }
       if (alpha === 255) {
+        opaqueCount++;
+        occupied.add(y * CELL + x);
+        clipped ||= onAllowedBorder(x, y);
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y);
         const color = pixels.readUIntBE(offset, 3);
         requireCondition(
           PALETTE.has(color),
@@ -54,10 +107,53 @@ function validateFramePixels(frame, { width, pixels }) {
     }
   }
   requireCondition(lowestOpaqueRow >= 0, `Empty cell for ${frame.id}`);
+  if (frame.image === "affection.png" || frame.image === "belly.png") {
+    requireCondition(
+      opaqueCount >= 1000 && maxX - minX >= 30 && lowestOpaqueRow - minY >= 25,
+      `Incomplete affection pose for ${frame.id}`,
+    );
+  }
   requireCondition(
-    lowestOpaqueRow === BASELINE,
+    clipped ||
+      lowestOpaqueRow ===
+        (frame.image === "run.png" || frame.image === "cursor.png"
+          ? (AIRBORNE_ROWS.get(frame.id) ?? BASELINE)
+          : BASELINE),
     `Baseline drift for ${frame.id}`,
   );
+  if (frame.image === "edges.png") {
+    let components = 0;
+    while (occupied.size) {
+      const first = occupied.values().next().value;
+      occupied.delete(first);
+      const pending = [first];
+      let touchesBorder = false;
+      while (pending.length) {
+        const index = pending.pop();
+        const x = index % CELL;
+        const y = Math.floor(index / CELL);
+        touchesBorder ||= onAllowedBorder(x, y);
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx < 0 || nx >= CELL || ny < 0 || ny >= CELL) continue;
+            const neighbor = ny * CELL + nx;
+            if (occupied.delete(neighbor)) pending.push(neighbor);
+          }
+        }
+      }
+      components++;
+      requireCondition(
+        !clipped || touchesBorder,
+        `Detached clipped pixels in ${frame.id}`,
+      );
+    }
+    requireCondition(
+      clipped || components === 1,
+      `Disconnected edge pose in ${frame.id}`,
+    );
+  }
 }
 
 function validateFrames(frames, master, directory) {
@@ -80,7 +176,7 @@ function validateFrames(frames, master, directory) {
     ids.add(frame.id);
     requireCondition(
       SHEETS.has(frame.image),
-      "Unexpected image path; expected idle.png, motion.png or sleep.png",
+      "Unexpected image path; expected a known animation sheet",
     );
     requireCondition(
       [frame.x, frame.y].every(
@@ -170,6 +266,10 @@ function validateClipsMetadata(clips, ids) {
       requireCondition(
         !safeIndices.has(index),
         `Duplicate safe index for ${clip.id}`,
+      );
+      requireCondition(
+        !AIRBORNE_ROWS.has(clip.frames[index].id),
+        `Airborne safe index for ${clip.id}`,
       );
       safeIndices.add(index);
     }

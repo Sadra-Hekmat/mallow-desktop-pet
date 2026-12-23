@@ -4,7 +4,7 @@
 
 Build an English desktop cat for one person. She names it on first launch. Deliver a private Windows app with cursor play, kisses, belly rubs, reminders and curated fun facts. Android is the next target after Windows acceptance. Website, cloud sync, arbitrary window tracking, a second desktop OS release and personal messages are outside this release.
 
-**Start here.** Read [the latest report](development_report.md) for what actually ran. Use [DEV.md](../DEV.md) for commands. This plan overrides [v1](../plan-v1.md) on scheduling and scope. Keep its useful design detail. Phase 0 passed locally. Phase 1 has approved master artwork, tray controls and restored corner placement on macOS. Phase 2 established the clock-driven player and development clip preview. Phase 3 extends it to 21 clips, needs-driven naps, autonomous idle behavior and versioned needs persistence. See the report for current evidence and the remaining native input check. Windows CI and the physical laptop are separate checks. Only her laptop is available for physical Windows testing.
+**Start here.** Read [the latest report](development_report.md) for what actually ran. Use [DEV.md](../DEV.md) for commands. This plan overrides [v1](../plan-v1.md) on scheduling and scope. Keep its useful design detail. Phase 0 passed locally. Phase 1 has approved master artwork, tray controls and restored corner placement on macOS. Phase 2 established the clock-driven player and development clip preview. Phase 3 added needs-driven naps, autonomous idle behavior and versioned needs persistence. Phase 4 introduced bounded native walks, corner reset and display-change recovery. Phase 5 added gated cursor awareness, wiggle, hit/miss pounces and persistent play/focus controls. Phase 6 extends the player to 55 clips and adds precise body input, kiss approaches, belly-rub invitations and independent affection preferences. Phase 7 extends the player to 69 clips and adds simulated desktop edge peeks, safe recovery and persistent frequency controls. Phase 7 native desktop smoke and prior-phase regression passed on macOS. Phase 8 adds offline reminder scheduling, snooze and completion, curated facts and animated native cards, bringing the player to 76 clips. Phase 8 local tests and full native regression passed. Phase 9 adds first-launch naming and renamed UI, tray and cards, persistent companion settings, selectable scale and monitor, pause, opt-in Windows login, and validated local-save recovery. Phase 9 passed local automated and native regression checks. Phase 10 has a locally verified x64 release candidate (reduced motion, sound cues, private ZIP, per-user installer, packaged smoke) and a private GitHub Windows workflow that has not run yet. Physical input checks remain pending. Windows CI and the physical laptop are separate checks. Only her laptop is available for physical Windows testing.
 
 **How to execute.** Pick the next ID in the report. Work on one unchecked task at a time in order within its phase. Read the indicated source sections. Run the relevant test plus `npm run check` and `npm run smoke` for desktop changes. Add missing automated cases with the feature. Mark a task only when it works. Stop at failed checks or missing owner decisions, record evidence, then fix or ask. Report what changed, what passed, what remains and one next ID. S means one small change. M means a focused session with tests.
 
@@ -156,11 +156,11 @@ Build an English desktop cat for one person. She names it on first launch. Deliv
 
 **Tasks**
 
-- [ ] (S) **P4.1a** Implement pure movement geometry in `src/core/movement/geometry.ts` per v1 §11.2. Given a display work area, sprite-window size and margin, compute a legal horizontal range and walking baseline in desktop units. Keep the existing 24-DIP margin when it fits. Clamp both endpoints. Test negative origins, tiny displays, fractional scale fixtures and taskbar/dock work areas.
-- [ ] (M) **P4.1b** Produce the remaining batch B clips (run_left, run_right and land_soft), preserving the master pivot and palette. Extend the allowed sheet registry only if needed. Validate foreground bounds and use explicit airborne/contact rules for landing frames. Verify existing idle, walk and turn artwork remains unchanged.
-- [ ] (M) **P4.1c** Add a pure target-motion controller in `src/core/movement/controller.ts` with start/target desktop positions, speed (walk 30–50 DIP/s), facing, animation ID and monotonic timestamp. Cap elapsed motion after long delays, stop precisely at a target, handle interrupted or changed work areas and avoid overshoot. Fake-clock tests must cover both directions and cancellation.
-- [ ] (M) **P4.2a** Connect movement to the existing scheduler/player via typed requests and completion. Choose occasional horizontal walks from standing only, respect cooldowns and sleep transitions, play the correct turn clip first, then move the actual window through a narrow main-process adapter. Stop motion when hidden, paused, suspended, in debug preview or when the target is reached. The main process validates every proposed position and clamps to the active display's real work area.
-- [ ] (M) **P4.2b** Handle display-added/removed and work-area changes in Electron, preserving valid position or resetting to the preferred corner on an available display. Add Reset position in Settings and verify both directions, corner restoration, small/negative-origin/scale fixtures and safe fallback on display disconnect. Extend the live smoke and document real Windows checks separately.
+- [x] (S) **P4.1a** Implement pure movement geometry in `src/core/movement/geometry.ts` per v1 §11.2. Given a display work area, sprite-window size and margin, compute a legal horizontal range and walking baseline in desktop units. Keep the existing 24-DIP margin when it fits. Clamp both endpoints. Test negative origins, tiny displays, fractional scale fixtures and taskbar/dock work areas.
+- [x] (M) **P4.1b** Produce the remaining batch B clips (run_left, run_right and land_soft), preserving the master pivot and palette. Extend the allowed sheet registry only if needed. Validate foreground bounds and use explicit airborne/contact rules for landing frames. Verify existing idle, walk and turn artwork remains unchanged.
+- [x] (M) **P4.1c** Add a pure target-motion controller in `src/core/movement/controller.ts` with start/target desktop positions, speed (walk 30–50 DIP/s), facing, animation ID and monotonic timestamp. Cap elapsed motion after long delays, stop precisely at a target, handle interrupted or changed work areas and avoid overshoot. Fake-clock tests must cover both directions and cancellation.
+- [x] (M) **P4.2a** Connect movement to the existing scheduler/player via typed requests and completion. Choose occasional horizontal walks from standing only, respect cooldowns and sleep transitions, play the correct turn clip first, then move the actual window through a narrow main-process adapter. Stop motion when hidden, paused, suspended, in debug preview or when the target is reached. The main process validates every proposed position and clamps to the active display's real work area.
+- [x] (M) **P4.2b** Handle display-added/removed and work-area changes in Electron, preserving valid position or resetting to the preferred corner on an available display. Add Reset position in Settings and verify both directions, corner restoration, small/negative-origin/scale fixtures and safe fallback on display disconnect. Extend the live smoke and document real Windows checks separately.
 
 **P4 coordinate contract** — Window top-left and work-area bounds use Electron desktop-independent pixels. Renderer sprite cells and pivots remain unscaled pixel coordinates until layout. Keep the static fixed sprite pivot and the native walking surface consistent; changing orientation never changes the native window size. The trusted main process is the only owner of BrowserWindow position. The core is platform-independent and can propose only finite bounded coordinates.
 
@@ -168,13 +168,13 @@ Build an English desktop cat for one person. She names it on first launch. Deliv
 
 **Security checklist**
 
-- [ ] (S) A01. Accept only known displays and bounded coordinates from settings.
+- [x] (S) A01. Accept only known displays and bounded coordinates from settings.
 
 **Definition of Done**
 
-- [ ] (S) Verify each P4 task and the security check.
-- [ ] (S) Pass the Phase 4 test plan.
-- [ ] (S) Record results and next task in `docs/development_report.md`.
+- [x] (S) Verify each P4 task and the security check.
+- [x] (S) Pass the Phase 4 test plan locally. See the [movement trace](evidence/phase-4-movement.json) and report. Physical Windows display and input checks remain pending.
+- [x] (S) Record results and next task in `docs/development_report.md`.
 
 ### Phase 5: Cursor play
 
@@ -186,20 +186,20 @@ Build an English desktop cat for one person. She names it on first launch. Deliv
 
 **Tasks**
 
-- [ ] (M) **P5.1** Validate batch C and implement v1 §§11.3 and 14 coordinate conversion and nearby target selection. Never move or capture the user’s pointer.
-- [ ] (M) **P5.2** Add opt-out, focus and recent-activity suppression. Use an OS idle signal conservatively when typing cannot be identified. Pause sampling while hidden. Test recovery and cooldown.
+- [x] (M) **P5.1** Validate batch C and implement v1 §§11.3 and 14 coordinate conversion and nearby target selection. Never move or capture the user’s pointer.
+- [x] (M) **P5.2** Add opt-out, focus and recent-activity suppression. Use an OS idle signal conservatively when typing cannot be identified. Pause sampling while hidden. Test recovery and cooldown.
 
 **Scalability notes** — Throttle pointer reads to activity and expose only a relative target to core.
 
 **Security checklist**
 
-- [ ] (S) A09. No key hooks or stored pointer history. Verify focus mode stops observation.
+- [x] (S) A09. No key hooks or stored pointer history. Verify focus mode stops observation.
 
 **Definition of Done**
 
-- [ ] (S) Verify each P5 task and the security check.
-- [ ] (S) Pass the Phase 5 test plan.
-- [ ] (S) Record results and next task in `docs/development_report.md`.
+- [x] (S) Verify each P5 task and the security check.
+- [x] (S) Pass the Phase 5 test plan locally. See the [native cursor-play trace](evidence/phase-5-cursor.json) and report. Physical Windows pointer and input checks remain pending.
+- [x] (S) Record results and next task in `docs/development_report.md`.
 
 ### Phase 6: Clicks, kisses and belly rubs
 
@@ -211,21 +211,21 @@ Build an English desktop cat for one person. She names it on first launch. Deliv
 
 **Tasks**
 
-- [ ] (M) **P6.1** Produce batch D and implement v1 §14 body hit regions, single and repeated click reactions. Restore click-through on exit, pause and hide. Cover missed clicks and annoyance recovery.
-- [ ] (M) **P6.2** Validate the state list’s kiss_notice through kiss_recover clips including both trotting directions. Trigger the approach after a calm hover with cooldown and a small heart at contact. Add a deterministic test trigger.
-- [ ] (M) **P6.3** Implement belly_invite_notice through belly_roll_away from the state list. Only accept strokes in the exposed belly region during invitation. Test happy purr, overstimulation, timeout and interruption.
+- [x] (M) **P6.1** Produce batch D and implement v1 §14 body hit regions, single and repeated click reactions. Restore click-through on exit, pause and hide. Cover missed clicks and annoyance recovery.
+- [x] (M) **P6.2** Validate the state list’s kiss_notice through kiss_recover clips including both trotting directions. Trigger the approach after a calm hover with cooldown and a small heart at contact. Add a deterministic test trigger.
+- [x] (M) **P6.3** Implement belly_invite_notice through belly_roll_away from the state list. Only accept strokes in the exposed belly region during invitation. Test happy purr, overstimulation, timeout and interruption.
 
 **Scalability notes** — Share typed hit regions and gesture events with a future touch adapter.
 
 **Security checklist**
 
-- [ ] (S) A01. Release input immediately when hidden. Never trap clicks, move the cursor or steal focus.
+- [x] (S) A01. Release input immediately when hidden. Never trap clicks, move the cursor or steal focus.
 
 **Definition of Done**
 
-- [ ] (S) Verify each P6 task and the security check.
-- [ ] (S) Pass the Phase 6 test plan.
-- [ ] (S) Record results and next task in `docs/development_report.md`.
+- [x] (S) Verify each P6 task and the security check.
+- [x] (S) Pass the Phase 6 test plan locally. See the [interaction trace](evidence/phase-6-affection.json) and report. Native gating and reaction logic were tested with synthetic local events. Actual physical cross-window click routing and Windows acceptance remain pending.
+- [x] (S) Record results and next task in `docs/development_report.md`.
 
 ### Phase 7: Edge behavior
 
@@ -237,20 +237,20 @@ Build an English desktop cat for one person. She names it on first launch. Deliv
 
 **Tasks**
 
-- [ ] (M) **P7.1** Validate batch E. Add v1 §15 edge offsets, spawn, retreat and corner sit. Keep a safe visible recovery position for each display.
-- [ ] (S) **P7.2** Add peek cooldown and frequency controls. Use the same safe reset path for interruption and display changes.
+- [x] (M) **P7.1** Validate batch E. Add v1 §15 edge offsets, spawn, retreat and corner sit. Keep a safe visible recovery position for each display.
+- [x] (S) **P7.2** Add peek cooldown and frequency controls. Use the same safe reset path for interruption and display changes.
 
 **Scalability notes** — Compute clipped poses from work-area geometry. Keep simulated hiding independent of other apps.
 
 **Security checklist**
 
-- [ ] (S) A01/A09. Do not enumerate, inspect or record other windows.
+- [x] (S) A01/A09. Do not enumerate, inspect or record other windows. Edge behavior uses screen work areas and the companion bounds only.
 
 **Definition of Done**
 
-- [ ] (S) Verify each P7 task and the security check.
-- [ ] (S) Pass the Phase 7 test plan.
-- [ ] (S) Record results and next task in `docs/development_report.md`.
+- [x] (S) Verify each P7 task and the security check with art validation, animation playback, pure tests and simulated Electron main-process IPC.
+- [x] (S) Pass the Phase 7 native desktop test plan locally. See the [native edge trace](evidence/phase-7-edges.json) and report.
+- [x] (S) Record results and next task in `docs/development_report.md`.
 
 ### Phase 8: Reminders and fun facts
 
@@ -262,21 +262,21 @@ Build an English desktop cat for one person. She names it on first launch. Deliv
 
 **Tasks**
 
-- [ ] (M) **P8.1** Implement v1 §16 local editor and scheduler. Persist local daily time, occurrence ID and actions. On resume offer at most one quiet overdue prompt. Test deduplication and invalid dates.
-- [ ] (M) **P8.2** Export batch G with the sign, wait, acknowledge and dismiss reactions. Map snooze to a tested return to idle. Render plain-text cards and accessible Done, Snooze and Dismiss buttons. Release input on close.
-- [ ] (M) **P8.3** Create a reviewed English JSON fact set with ID, category, short text and source per item. Add daily cap, category filter, recent history and an off switch per v1 §17. Suppress during focus, recent input or reminders.
+- [x] (M) **P8.1** Implement v1 §16 local editor and scheduler. Persist local daily time, occurrence ID and actions. On resume offer at most one quiet overdue prompt. Test deduplication and invalid dates.
+- [x] (M) **P8.2** Export batch G with the sign, wait, acknowledge and dismiss reactions. Map snooze to a tested return to idle. Render plain-text cards and accessible Done, Snooze and Dismiss buttons. Release input on close.
+- [x] (M) **P8.3** Create a reviewed English JSON fact set with ID, category, short text and source per item. Add daily cap, category filter, recent history and an off switch per v1 §17. Suppress during focus, recent input or reminders.
 
 **Scalability notes** — Use one next-due timer, bounded history and local fixtures for time tests.
 
 **Security checklist**
 
-- [ ] (S) A03/A09. Bound text, escape markup, redact logs and keep personal content out of OS notifications by default.
+- [x] (S) A03/A09. Bound text, escape markup, redact logs and keep personal content out of OS notifications by default.
 
 **Definition of Done**
 
-- [ ] (S) Verify each P8 task and the security check.
-- [ ] (S) Pass the Phase 8 test plan.
-- [ ] (S) Record results and next task in `docs/development_report.md`.
+- [x] (S) Verify each P8 task and the security check.
+- [x] (S) Pass the Phase 8 test plan locally. See the [native content trace](evidence/phase-8-content.json) and report.
+- [x] (S) Record results and next task in `docs/development_report.md`.
 
 ### Phase 9: Adoption, settings and recovery
 
@@ -288,21 +288,21 @@ Build an English desktop cat for one person. She names it on first launch. Deliv
 
 **Tasks**
 
-- [ ] (M) **P9.1** Add English first-run naming and rename in React. Trim, reject empty and limit to 32 graphemes. Display the saved name consistently in UI, tray and cards. Preserve IDs and paths.
-- [ ] (M) **P9.2** Complete the v1 §18 controls including volume, scale, always-on-top, preferred monitor, play, content, focus, pause and opt-in launch at login. Test tray recovery when settings is closed.
-- [ ] (M) **P9.3** Version and migrate earlier local saves. Validate before applying, preserve failed files and restore the last good copy. Test interrupted writes, restart and uninstall choices.
+- [x] (M) **P9.1** Add English first-run naming and rename in React. Trim, reject empty and limit to 32 graphemes. Display the saved name consistently in UI, tray and cards. Preserve IDs and paths.
+- [x] (M) **P9.2** Complete the v1 §18 controls including volume, scale, always-on-top, preferred monitor, play, content, focus, pause and opt-in launch at login. Test tray recovery when settings is closed.
+- [x] (M) **P9.3** Version and migrate earlier local saves. Validate before applying, preserve failed files and restore the last good copy. Test interrupted writes, restart and uninstall choices on isolated profile copies. Installer integration remains P10.2.
 
 **Scalability notes** — Keep one settings schema shared by UI, tray and storage. Save only changed state.
 
 **Security checklist**
 
-- [ ] (S) A03/A08. Never use the chosen name as a path or code. Validate IPC and migrations with malformed fixtures.
+- [x] (S) A03/A08. Never use the chosen name as a path or code. Validate IPC and migrations with malformed fixtures.
 
 **Definition of Done**
 
-- [ ] (S) Verify each P9 task and the security check.
-- [ ] (S) Pass the Phase 9 test plan.
-- [ ] (S) Record results and next task in `docs/development_report.md`.
+- [x] (S) Verify each P9 task and the security check.
+- [x] (S) Pass the Phase 9 test plan locally. See the [adoption/recovery evidence](evidence/phase-9-adoption.json). Packaged Windows login and uninstall acceptance remain in Phase 10.
+- [x] (S) Record results and next task in `docs/development_report.md`.
 
 ### Phase 10: Windows release candidate
 
@@ -314,15 +314,15 @@ Build an English desktop cat for one person. She names it on first launch. Deliv
 
 **Tasks**
 
-- [ ] (M) **P10.1** Tune animations and sounds. Add mute and reduced motion. Record idle and active CPU, memory, wake behavior and responsiveness during a two-hour run. Investigate sustained idle CPU above 3% or continuous memory growth.
-- [ ] (M) **P10.2** Build a private Windows package for the confirmed architecture. Verify icons, offline startup, uninstall, update and rollback on a test profile. Record signing status, hash and any warnings. Do not bypass OS protections.
+- [x] (M) **P10.1** Tune animations and sounds. Add mute and reduced motion. Record idle and active CPU, memory, wake behavior and responsiveness during a two-hour run. Investigate sustained idle CPU above 3% or continuous memory growth. *Done on the Mac:* the [two-hour run](evidence/phase-10-resources.json) averaged 0.29% idle CPU, never exceeded 3% and showed no memory growth. Laptop observation stays in P10.3.
+- [ ] (M) **P10.2** Build a private Windows package for the confirmed architecture. Verify icons, offline startup, uninstall, update and rollback on a test profile. Record signing status, hash and any warnings. Do not bypass OS protections. *In progress:* x64 confirmed. ZIP, installer and packaged smoke pass on the Mac. The executable is unsigned because the official Electron runtime is unsigned. Windows install, update, rollback and uninstall await the first CI run.
 - [ ] (M) **P10.3** Run the complete release checklist and record each pass, failure or untested item. Fix and rerun affected checks. Hold the gift release for missing physical validation.
 
 **Scalability notes** — Freeze the verified build and its save schema together. Plan Android touch and in-app behavior separately after acceptance.
 
 **Security checklist**
 
-- [ ] (S) A05/A06/A08. Review dependency findings and package contents. Exclude private data, debug actions and signing keys.
+- [x] (S) A05/A06/A08. Review dependency findings and package contents. Exclude private data, debug actions and signing keys. `npm audit` 0 advisories, ZIP contents reviewed, packaged dev bridge and DevTools absent, packaged IPC spoofing rejected. Recheck the CI artifact in P10.2.
 
 **Definition of Done**
 

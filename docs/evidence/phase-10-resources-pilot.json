@@ -1,0 +1,544 @@
+{
+  "result": "complete",
+  "pilot": true,
+  "date": "2026-12-22T22:34:07.542Z",
+  "platform": "darwin",
+  "arch": "x64",
+  "buildFingerprint": "adfe819de0e5413b67209f454ea19defba88ddfaadd36500d858b90b5eeabc23",
+  "requestedSeconds": 60,
+  "sampleSeconds": 5,
+  "observations": [
+    {
+      "elapsedSeconds": 5,
+      "phase": "idle",
+      "cpuPercent": 0.5040035713485318,
+      "workingSetMiB": 398.23046875,
+      "responseMs": 4,
+      "clip": "idle_stand",
+      "primary": "standing",
+      "renderedFrames": 15,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.10331608617623673,
+          "workingSetKiB": 126544
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.1652431824526325,
+          "workingSetKiB": 72272
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.0019108413896737632,
+          "workingSetKiB": 29460
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.20859140094569895,
+          "workingSetKiB": 87544
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.02494206038428982,
+          "workingSetKiB": 91968
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 10,
+      "phase": "idle",
+      "cpuPercent": 0.39478311536201294,
+      "workingSetMiB": 400.26171875,
+      "responseMs": 4,
+      "clip": "idle_stand",
+      "primary": "standing",
+      "renderedFrames": 30,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.012548055692326822,
+          "workingSetKiB": 126448
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.16435048349078527,
+          "workingSetKiB": 72796
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.0012319485798156745,
+          "workingSetKiB": 29492
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.2112088327505619,
+          "workingSetKiB": 89024
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.005443794848523316,
+          "workingSetKiB": 92108
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 15,
+      "phase": "active",
+      "cpuPercent": 0.5988203666767238,
+      "workingSetMiB": 403.72265625,
+      "responseMs": 3,
+      "clip": "idle_stand",
+      "primary": "standing",
+      "renderedFrames": 66,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.10751941315097713,
+          "workingSetKiB": 126860
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.21635462115588755,
+          "workingSetKiB": 73300
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.00004500495954654203,
+          "workingSetKiB": 29496
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.24408272779787785,
+          "workingSetKiB": 90996
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.030818599612434733,
+          "workingSetKiB": 92760
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 20,
+      "phase": "active",
+      "cpuPercent": 0.3567365742820855,
+      "workingSetMiB": 404.1328125,
+      "responseMs": 4,
+      "clip": "idle_stand",
+      "primary": "standing",
+      "renderedFrames": 78,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.02051446113898868,
+          "workingSetKiB": 126964
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.13888375046245838,
+          "workingSetKiB": 73312
+        },
+        {
+          "type": "Utility",
+          "cpu": 0,
+          "workingSetKiB": 29496
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.19498733414752623,
+          "workingSetKiB": 91304
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.002351028533112181,
+          "workingSetKiB": 92756
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 25,
+      "phase": "active",
+      "cpuPercent": 0.4873699515949098,
+      "workingSetMiB": 408.77734375,
+      "responseMs": 5,
+      "clip": "edge_spawn_right",
+      "primary": "peeking",
+      "renderedFrames": 119,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.02151779460991932,
+          "workingSetKiB": 127104
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.21178655017600193,
+          "workingSetKiB": 74144
+        },
+        {
+          "type": "Utility",
+          "cpu": 0,
+          "workingSetKiB": 29496
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.23946254315298043,
+          "workingSetKiB": 94236
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.014603063656008167,
+          "workingSetKiB": 93608
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 30,
+      "phase": "active",
+      "cpuPercent": 0.4831396919470961,
+      "workingSetMiB": 406.83203125,
+      "responseMs": 6,
+      "clip": "idle_sit",
+      "primary": "seated",
+      "renderedFrames": 137,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.05092992690216413,
+          "workingSetKiB": 126704
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.17545011252813203,
+          "workingSetKiB": 74156
+        },
+        {
+          "type": "Utility",
+          "cpu": 0,
+          "workingSetKiB": 29496
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.2431311718028256,
+          "workingSetKiB": 93128
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.013628480713974349,
+          "workingSetKiB": 93112
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 35,
+      "phase": "active",
+      "cpuPercent": 0.4361198254114299,
+      "workingSetMiB": 409.22265625,
+      "responseMs": 4,
+      "clip": "belly_wait",
+      "primary": "affection",
+      "renderedFrames": 160,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.021203947142076473,
+          "workingSetKiB": 126776
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.18052613524076985,
+          "workingSetKiB": 74804
+        },
+        {
+          "type": "Utility",
+          "cpu": 0,
+          "workingSetKiB": 29496
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.22329599165342845,
+          "workingSetKiB": 93276
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.011093751375155118,
+          "workingSetKiB": 94692
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 40,
+      "phase": "idle",
+      "cpuPercent": 0.47386993507503805,
+      "workingSetMiB": 406.984375,
+      "responseMs": 3,
+      "clip": "idle_sit",
+      "primary": "seated",
+      "renderedFrames": 177,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.05316160468020062,
+          "workingSetKiB": 125996
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.16832109473766713,
+          "workingSetKiB": 74824
+        },
+        {
+          "type": "Utility",
+          "cpu": 0,
+          "workingSetKiB": 29496
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.22933167077108804,
+          "workingSetKiB": 91752
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.023055564886082267,
+          "workingSetKiB": 94684
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 45,
+      "phase": "idle",
+      "cpuPercent": 0.30913552084034757,
+      "workingSetMiB": 273.42578125,
+      "responseMs": 3,
+      "clip": "idle_sit",
+      "primary": "seated",
+      "renderedFrames": 186,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.01784116100623848,
+          "workingSetKiB": 91472
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.118938238234754,
+          "workingSetKiB": 49044
+        },
+        {
+          "type": "Utility",
+          "cpu": 0,
+          "workingSetKiB": 14604
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.16247889527254106,
+          "workingSetKiB": 58764
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.009877226326814063,
+          "workingSetKiB": 66104
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 50,
+      "phase": "idle",
+      "cpuPercent": 0.3220364822073541,
+      "workingSetMiB": 274.21875,
+      "responseMs": 3,
+      "clip": "idle_stand",
+      "primary": "standing",
+      "renderedFrames": 201,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.006790906791997138,
+          "workingSetKiB": 91784
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.13646070345871503,
+          "workingSetKiB": 49060
+        },
+        {
+          "type": "Utility",
+          "cpu": 0,
+          "workingSetKiB": 14604
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.16847665166862394,
+          "workingSetKiB": 59020
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.010308220288017977,
+          "workingSetKiB": 66332
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 55,
+      "phase": "idle",
+      "cpuPercent": 0.32678202421679803,
+      "workingSetMiB": 274.484375,
+      "responseMs": 4,
+      "clip": "idle_stand",
+      "primary": "standing",
+      "renderedFrames": 213,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.004695572898388053,
+          "workingSetKiB": 91828
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.13521482594796858,
+          "workingSetKiB": 49060
+        },
+        {
+          "type": "Utility",
+          "cpu": 0,
+          "workingSetKiB": 14604
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.18508190456688675,
+          "workingSetKiB": 59220
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.0017897208035546454,
+          "workingSetKiB": 66360
+        }
+      ]
+    },
+    {
+      "elapsedSeconds": 60,
+      "phase": "idle",
+      "cpuPercent": 0.32506608866087877,
+      "workingSetMiB": 279.62109375,
+      "responseMs": 2,
+      "clip": "idle_stand",
+      "primary": "standing",
+      "renderedFrames": 227,
+      "processes": [
+        {
+          "type": "Browser",
+          "cpu": 0.017849414539203114,
+          "workingSetKiB": 93644
+        },
+        {
+          "type": "GPU",
+          "cpu": 0.12931791359782918,
+          "workingSetKiB": 49628
+        },
+        {
+          "type": "Utility",
+          "cpu": 0.004157390244897535,
+          "workingSetKiB": 15964
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.17079641327532122,
+          "workingSetKiB": 60216
+        },
+        {
+          "type": "Tab",
+          "cpu": 0.002944957003627747,
+          "workingSetKiB": 66880
+        }
+      ]
+    }
+  ],
+  "activity": [
+    {
+      "elapsedSeconds": 10,
+      "action": "kiss-left",
+      "responseMs": 1003
+    },
+    {
+      "elapsedSeconds": 20,
+      "action": "right",
+      "responseMs": 528
+    },
+    {
+      "elapsedSeconds": 30,
+      "action": "belly",
+      "responseMs": 1075
+    }
+  ],
+  "wakeChecks": [
+    {
+      "elapsedSeconds": 40,
+      "pauseMs": 3,
+      "resumeMs": 3,
+      "pausedFramesStable": true,
+      "type": "synthetic suspend/resume"
+    }
+  ],
+  "animation": {
+    "clips": [
+      "idle_stand",
+      "idle_look_around",
+      "kiss_notice",
+      "kiss_trot_left",
+      "kiss_prepare",
+      "kiss",
+      "kiss_recover",
+      "edge_hide_right",
+      "edge_peek_right",
+      "edge_retreat_right",
+      "edge_spawn_right",
+      "edge_sit_right_corner",
+      "idle_sit",
+      "belly_invite_notice",
+      "belly_roll_side",
+      "belly_roll_back",
+      "belly_wait",
+      "belly_roll_away",
+      "sit_to_stand",
+      "idle_tail_flick"
+    ],
+    "primary": [
+      "standing",
+      "affection",
+      "peeking",
+      "seated",
+      "hidden",
+      "transition"
+    ],
+    "moods": [
+      "content"
+    ],
+    "pivot": "96,177",
+    "pivotChanged": false,
+    "renderedFrames": 227,
+    "last": "idle_stand",
+    "transitions": 24,
+    "walks": 0
+  },
+  "elapsedSeconds": 60,
+  "idle": {
+    "samples": 7,
+    "cpuMean": 0.3793823911015659,
+    "cpuMax": 0.5040035713485318,
+    "maxConsecutiveCpuOver3": 0,
+    "workingSetFirstMeanMiB": 329.60379464285717,
+    "workingSetLastMeanMiB": 329.60379464285717,
+    "workingSetMaxMiB": 406.984375,
+    "maxResponseMs": 4
+  },
+  "active": {
+    "samples": 5,
+    "cpuMean": 0.472437281982449,
+    "cpuMax": 0.5988203666767238,
+    "maxConsecutiveCpuOver3": 0,
+    "workingSetFirstMeanMiB": 406.5375,
+    "workingSetLastMeanMiB": 406.5375,
+    "workingSetMaxMiB": 409.22265625,
+    "maxResponseMs": 6
+  }
+}

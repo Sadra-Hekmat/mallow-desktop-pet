@@ -1,0 +1,17 @@
+{
+  "result": "pass",
+  "checks": [
+    "local editor",
+    "focus suppression",
+    "literal text",
+    "animations",
+    "snooze",
+    "same occurrence completion",
+    "suspend and resume",
+    "reminder priority and dismiss",
+    "recent input suppression",
+    "fact category",
+    "fact disabled",
+    "restart"
+  ]
+}

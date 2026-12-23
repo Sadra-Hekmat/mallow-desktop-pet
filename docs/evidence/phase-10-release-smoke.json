@@ -1,0 +1,19 @@
+{
+  "result": "pass",
+  "reducedMotion": true,
+  "blockedMovementAndSampling": true,
+  "contentCardWithoutAnimation": true,
+  "reducedMotionRestored": true,
+  "audioOutputDetected": true,
+  "muteStopsOutput": true,
+  "audioTrace": [
+    {
+      "audible": true,
+      "at": 1797978797359
+    },
+    {
+      "audible": false,
+      "at": 1797978797461
+    }
+  ]
+}

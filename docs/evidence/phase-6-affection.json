@@ -1,0 +1,387 @@
+[
+  {
+    "result": "click and input gate",
+    "native": {
+      "focusable": false,
+      "transitions": [
+        {
+          "ignored": true,
+          "forward": true
+        },
+        {
+          "ignored": false,
+          "forward": false
+        },
+        {
+          "ignored": true,
+          "forward": false
+        },
+        {
+          "ignored": true,
+          "forward": true
+        },
+        {
+          "ignored": false,
+          "forward": false
+        },
+        {
+          "ignored": true,
+          "forward": false
+        },
+        {
+          "ignored": true,
+          "forward": true
+        },
+        {
+          "ignored": false,
+          "forward": false
+        },
+        {
+          "ignored": true,
+          "forward": false
+        },
+        {
+          "ignored": true,
+          "forward": true
+        }
+      ]
+    },
+    "friendly": [
+      {
+        "clip": "idle_stand",
+        "primary": "standing",
+        "hit": "body",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "click_notice",
+        "primary": "affection",
+        "hit": "body",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "click_happy",
+        "primary": "affection",
+        "hit": "body",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "idle_stand",
+        "primary": "standing",
+        "hit": "body",
+        "pivot": "96,177"
+      }
+    ],
+    "repeated": [
+      {
+        "clip": "idle_stand",
+        "primary": "standing",
+        "hit": "body",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "click_annoyed_01",
+        "primary": "affection",
+        "hit": "body",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "idle_stand",
+        "primary": "standing",
+        "hit": "none",
+        "pivot": "96,177"
+      }
+    ],
+    "interruption": [
+      {
+        "clip": "idle_stand",
+        "primary": "standing",
+        "hit": "body",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "click_notice",
+        "primary": "affection",
+        "hit": "body",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "idle_stand",
+        "primary": "standing",
+        "hit": "body",
+        "pivot": "96,177"
+      }
+    ]
+  },
+  {
+    "result": "kiss",
+    "direction": "left",
+    "natural": true,
+    "travelledDIP": -26,
+    "trace": [
+      {
+        "clip": "idle_stand",
+        "primary": "standing",
+        "hit": "body",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "kiss_notice",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "kiss_trot_left",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "kiss_prepare",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "kiss",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "kiss_recover",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "idle_stand",
+        "primary": "standing",
+        "hit": "body",
+        "pivot": "96,177"
+      }
+    ]
+  },
+  {
+    "result": "kiss",
+    "direction": "right",
+    "natural": false,
+    "travelledDIP": 48,
+    "trace": [
+      {
+        "clip": "idle_stand",
+        "primary": "standing",
+        "hit": "body",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "kiss_notice",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "kiss_trot_right",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "kiss_prepare",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "kiss",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "kiss_recover",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "idle_stand",
+        "primary": "standing",
+        "hit": "body",
+        "pivot": "96,177"
+      }
+    ]
+  },
+  {
+    "result": "belly rub",
+    "leave": [
+      {
+        "clip": "idle_stand",
+        "primary": "standing",
+        "hit": "body",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "belly_invite_notice",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "belly_roll_side",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "belly_roll_back",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "belly_wait",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "belly_rub_light",
+        "primary": "affection",
+        "hit": "belly",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "belly_rub_happy",
+        "primary": "affection",
+        "hit": "belly",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "belly_roll_away",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "idle_sit",
+        "primary": "seated",
+        "hit": "body",
+        "pivot": "96,177"
+      }
+    ],
+    "over": [
+      {
+        "clip": "idle_sit",
+        "primary": "seated",
+        "hit": "body",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "belly_invite_notice",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "belly_roll_side",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "belly_roll_back",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "belly_wait",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "belly_rub_light",
+        "primary": "affection",
+        "hit": "belly",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "belly_rub_happy",
+        "primary": "affection",
+        "hit": "belly",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "belly_rub_bliss",
+        "primary": "affection",
+        "hit": "belly",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "belly_overstimulated",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "belly_roll_away",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "idle_sit",
+        "primary": "seated",
+        "hit": "body",
+        "pivot": "96,177"
+      }
+    ],
+    "timeout": [
+      {
+        "clip": "idle_sit",
+        "primary": "seated",
+        "hit": "body",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "belly_invite_notice",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "belly_roll_side",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "belly_roll_back",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "belly_wait",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "belly_roll_away",
+        "primary": "affection",
+        "hit": "none",
+        "pivot": "96,177"
+      },
+      {
+        "clip": "idle_sit",
+        "primary": "seated",
+        "hit": "body",
+        "pivot": "96,177"
+      }
+    ]
+  }
+]

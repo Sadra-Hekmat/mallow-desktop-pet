@@ -36,3 +36,35 @@ test("left corner and constrained displays keep the pet visible", () => {
     { x: 34, y: -100, width: 100, height: 100 },
   );
 });
+
+test("selected scales stay inside negative-origin displays and tiny work areas", () => {
+  for (const scale of [2, 3, 4]) {
+    const size = 64 * scale;
+    assert.deepEqual(
+      surfaceBounds(
+        { x: -1920, y: -50, width: 1920, height: 1000 },
+        "bottom-right",
+        scale,
+      ),
+      {
+        x: -24 - size,
+        y: 926 - size,
+        width: size,
+        height: size,
+      },
+    );
+    assert.deepEqual(
+      surfaceBounds(
+        { x: -100, y: -100, width: 100, height: 60 },
+        "bottom-left",
+        scale,
+      ),
+      {
+        x: -80,
+        y: -100,
+        width: 60,
+        height: 60,
+      },
+    );
+  }
+});

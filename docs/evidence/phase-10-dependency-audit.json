@@ -1,0 +1,11 @@
+{
+  "command": "npm audit --json",
+  "date": "2026-12-23",
+  "registry": "https://registry.npmjs.org",
+  "result": "pass",
+  "exitCode": 0,
+  "afterPackagingDependencyAdded": true,
+  "previousRun": "2026-12-22, same result",
+  "vulnerabilities": {"info": 0, "low": 0, "moderate": 0, "high": 0, "critical": 0, "total": 0},
+  "dependencies": {"prod": 16, "dev": 173, "optional": 54, "peer": 0, "peerOptional": 0, "total": 188}
+}

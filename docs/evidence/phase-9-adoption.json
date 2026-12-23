@@ -1,0 +1,14 @@
+{
+  "result": "pass",
+  "nameValidation": true,
+  "pausedRestored": true,
+  "scales": [
+    2,
+    4
+  ],
+  "nameInCard": true,
+  "trayRecovery": true,
+  "shortcutRegistered": true,
+  "loginOS": "packaged Windows pending",
+  "recovery": true
+}

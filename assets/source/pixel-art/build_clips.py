@@ -1,4 +1,4 @@
-"""Pack Phase 2–3 drawings into deterministic atlases and actual-scale previews."""
+"""Pack Phase 2–6 drawings into deterministic atlases and actual-scale previews."""
 import json
 import math
 from pathlib import Path
@@ -11,6 +11,12 @@ import neutral_front as art
 from idle_motion import FRONT, build_idle
 from posture_motion import LEFT, RIGHT, build_posture_motion
 from sleep_motion import build_sleep
+from run_motion import build_run
+from cursor_motion import build_cursor
+from affection_motion import build_affection
+from belly_motion import build_belly
+from edge_motion import build_edges
+from content_motion import build_content
 
 ROOT = art.ROOT
 PIXEL_COUNT = 64 * 64
@@ -39,25 +45,90 @@ TIMING = {
     "sleep_breathe": (2400, True, None),
     "wake_gentle": (2200, False, "idle_sit"),
     "wake_startled": (1000, False, "idle_sit"),
+    "run_left": (480, True, None),
+    "run_right": (480, True, None),
+    "land_soft": (400, False, "idle_stand"),
+    "cursor_notice": (500, False, None),
+    "cursor_track_left": (480, False, None),
+    "cursor_track_right": (480, False, None),
+    "cursor_track_up": (450, False, None),
+    "cursor_track_down": (450, False, None),
+    "hunt_focus": (400, False, None),
+    "hunt_crouch": (500, False, None),
+    "hunt_wiggle": (1200, False, None),
+    "pounce_left": (400, False, None),
+    "pounce_right": (400, False, None),
+    "pounce_land_success": (600, False, "idle_stand"),
+    "pounce_land_miss": (1000, False, "idle_stand"),
+    "click_notice": (400, False, "click_happy"),
+    "click_happy": (800, False, "idle_stand"),
+    "click_annoyed_01": (800, False, "idle_stand"),
+    "emotion_startled": (640, False, "idle_stand"),
+    "kiss_notice": (400, False, None),
+    "kiss_trot_left": (640, True, None),
+    "kiss_trot_right": (640, True, None),
+    "kiss_prepare": (600, False, None),
+    "kiss": (800, False, None),
+    "kiss_recover": (600, False, "idle_stand"),
+    "belly_invite_notice": (720, False, None),
+    "belly_roll_side": (660, False, None),
+    "belly_roll_back": (660, False, None),
+    "belly_wait": (900, True, None),
+    "belly_rub_light": (720, True, None),
+    "belly_rub_happy": (800, True, None),
+    "belly_rub_bliss": (950, True, None),
+    "belly_overstimulated": (1000, False, None),
+    "belly_roll_away": (800, False, "idle_sit"),
 }
 
+for edge in ("left", "right", "bottom"):
+    for action in ("peek", "retreat", "spawn", "hide"):
+        count = (11 if edge == "bottom" else 10) if action in ("peek", "retreat") else (14 if edge == "bottom" else 13)
+        TIMING[f"edge_{action}_{edge}"] = (count * 80, False, None)
+for corner in ("left", "right"):
+    TIMING[f"edge_sit_{corner}_corner"] = (1800, True, None)
+TIMING.update({
+    "reminder_hold_sign": (1200, False, "reminder_wait"),
+    "reminder_wait": (2400, True, None),
+    "reminder_acknowledged": (1000, False, "idle_stand"),
+    "reminder_dismissed": (800, False, "idle_stand"),
+    "fact_present": (1500, False, "fact_wait"),
+    "fact_wait": (2400, True, None),
+    "fact_close": (800, False, "idle_stand"),
+})
 
-def checked_frame(pixels):
+
+def checked_frame(pixels, baseline=58, edge=None):
     assert len(pixels) == PIXEL_COUNT
     assert all(pixel == CLEAR or pixel in PALETTE for pixel in pixels)
     occupied = {(i % CELL, i // CELL) for i, pixel in enumerate(pixels) if pixel[3]}
-    assert occupied and max(y for x, y in occupied) == 58
-    assert all(0 < x < 63 and 0 < y < 63 for x, y in occupied)
-    pending = [occupied.pop()]
-    while pending:
-        x, y = pending.pop()
-        for dy in (-1, 0, 1):
-            for dx in (-1, 0, 1):
-                neighbor = (x+dx, y+dy)
-                if neighbor in occupied:
-                    occupied.remove(neighbor)
-                    pending.append(neighbor)
-    assert not occupied, "Disconnected art pixels"
+    assert occupied
+    def allowed_border(x, y):
+        return (edge == "left" and x == 0 or
+                edge == "right" and x == 63 or
+                edge == "bottom" and y == 63)
+    assert all(y != 0 and (x != 0 or edge == "left") and
+               (x != 63 or edge == "right") and (y != 63 or edge == "bottom")
+               for x, y in occupied)
+    clipped = any(allowed_border(x, y) for x, y in occupied)
+    if not clipped:
+        assert max(y for x, y in occupied) == baseline
+    components = 0
+    while occupied:
+        pending = [occupied.pop()]
+        touches_border = False
+        while pending:
+            x, y = pending.pop()
+            touches_border |= allowed_border(x, y)
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    neighbor = (x+dx, y+dy)
+                    if neighbor in occupied:
+                        occupied.remove(neighbor)
+                        pending.append(neighbor)
+        components += 1
+        assert not clipped or touches_border, "Detached clipped pixels"
+    assert clipped or components == 1, "Disconnected art pixels"
 
 
 def durations(name, count):
@@ -141,17 +212,35 @@ def main():
     idle=build_idle()
     motion=build_posture_motion()
     sleep=build_sleep()
-    clips={**idle,**motion,**sleep}
+    run=build_run()
+    cursor=build_cursor()
+    affection=build_affection()
+    belly=build_belly()
+    edges=build_edges()
+    content=build_content()
+    clips={**idle,**motion,**sleep,**run,**cursor,**affection,**belly,**edges,**content}
     assert set(clips)==set(TIMING)
     known={tuple(pixels):name for name,pixels in masters.items()}
     new_frames=[]
     clip_records=[]
-    for group,image in [(idle,"idle.png"),(motion,"motion.png"),(sleep,"sleep.png")]:
+    for group,image in [(idle,"idle.png"),(motion,"motion.png"),(sleep,"sleep.png"),(run,"run.png"),(cursor,"cursor.png"),(affection,"affection.png"),(belly,"belly.png"),(edges,"edges.png"),(content,"content.png")]:
         packed=[]
         for name,frames in group.items():
             references=[]
             for n,pixels in enumerate(frames):
-                checked_frame(pixels)
+                baseline = (58,58,55,53,56,58)[n] if name.startswith("run_") else 54 if name == "land_soft" and n == 0 else 58
+                if name == "pounce_left":
+                    baseline = (58,58,52,50,53,58)[n]
+                elif name == "pounce_right":
+                    baseline = (58,58,51,50,53,58)[n]
+                edge = name.split("_")[-1] if image == "edges.png" and not name.startswith("edge_sit_") else None
+                checked_frame(pixels, baseline, edge)
+                if image in {"affection.png", "belly.png"}:
+                    occupied = [(i % CELL, i // CELL) for i, pixel in enumerate(pixels) if pixel[3]]
+                    assert len(occupied) >= 1000 and max(x for x,y in occupied)-min(x for x,y in occupied) >= 30 and max(y for x,y in occupied)-min(y for x,y in occupied) >= 25, "Incomplete affection pose"
+                if name in {"belly_wait", "belly_rub_light", "belly_rub_happy", "belly_rub_bliss"}:
+                    assert all(pixels[y*CELL+x] == art.color(art.PALETTE["light"])
+                               for y in range(43,51) for x in range(36,46)), "Belly region drift"
                 key=tuple(pixels)
                 if key not in known:
                     frame_id=f"{name}_{n:02}"
@@ -186,6 +275,35 @@ def main():
     gif_preview(clips, ["stand_to_sit","sleepy_yawn","sleep_prepare","sleep_curl",
                         "sleep_breathe","sleep_breathe","wake_gentle","sit_to_stand"],
                 "phase-3-sleep-preview.gif")
+    proof(run,1,"phase-4-run-1x.png")
+    proof(run,3,"phase-4-run-3x.png")
+    gif_preview(clips, ["run_left","run_left","run_right","run_right","land_soft"], "phase-4-run-preview.gif")
+    proof(cursor,1,"phase-5-cursor-1x.png")
+    proof(cursor,3,"phase-5-cursor-3x.png")
+    gif_preview(clips, ["cursor_notice","cursor_track_left","hunt_focus","hunt_crouch",
+                        "hunt_wiggle","pounce_left","pounce_land_success",
+                        "cursor_track_right","hunt_focus","hunt_crouch","hunt_wiggle",
+                        "pounce_right","pounce_land_miss"], "phase-5-cursor-preview.gif")
+    proof(affection,1,"phase-6-affection-1x.png")
+    proof(affection,3,"phase-6-affection-3x.png")
+    gif_preview(clips, ["click_notice","click_happy","click_annoyed_01","kiss_notice",
+                        "kiss_trot_left","kiss_prepare","kiss","kiss_recover",
+                        "kiss_trot_right","kiss_prepare","kiss","kiss_recover"], "phase-6-affection-preview.gif")
+    proof(belly,1,"phase-6-belly-1x.png")
+    proof(belly,3,"phase-6-belly-3x.png")
+    gif_preview(clips, ["belly_invite_notice","belly_roll_side","belly_roll_back","belly_wait",
+                        "belly_rub_light","belly_rub_happy","belly_rub_bliss",
+                        "belly_overstimulated","belly_roll_away"], "phase-6-belly-preview.gif")
+    proof(edges,1,"phase-7-edges-1x.png")
+    proof(edges,3,"phase-7-edges-3x.png")
+    gif_preview(clips, [
+        "edge_hide_left","edge_peek_left","edge_retreat_left","edge_spawn_left","edge_sit_left_corner",
+        "edge_hide_right","edge_peek_right","edge_retreat_right","edge_spawn_right","edge_sit_right_corner",
+        "edge_hide_bottom","edge_peek_bottom","edge_retreat_bottom","edge_spawn_bottom",
+    ], "phase-7-edges-preview.gif")
+    proof(content,1,"phase-8-content-1x.png")
+    proof(content,3,"phase-8-content-3x.png")
+    gif_preview(clips, ["reminder_hold_sign", "reminder_wait", "reminder_acknowledged", "reminder_hold_sign", "reminder_dismissed", "fact_present", "fact_wait", "fact_close"], "phase-8-content-preview.gif")
     print(f"{len(clip_records)} clips, {sum(len(c['frames']) for c in clip_records)} frame references, {len(new_frames)} unique new cells")
 
 

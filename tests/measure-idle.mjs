@@ -12,6 +12,16 @@ const profile = await mkdtemp(join(tmpdir(), "mallow-idle-"));
 const duration = 300000;
 let app;
 try {
+  await writeFile(
+    join(profile, "play-settings.json"),
+    JSON.stringify({
+      version: 1,
+      cursorPlay: false,
+      focusMode: false,
+      clickReactions: false,
+      peekFrequency: "off",
+    }),
+  );
   app = await electron.launch({
     args: [".", "--user-data-dir=" + profile, "--mallow-seed=42"],
     timeout: 30000,

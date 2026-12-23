@@ -4,6 +4,10 @@ import type { CompanionState } from "./surface";
 type Actions = {
   show: () => void;
   hide: () => void;
+  pause: () => void;
+  resume: () => void;
+  focus: () => void;
+  reset: () => void;
   settings: () => void;
   quit: () => void;
 };
@@ -24,22 +28,48 @@ export function createCompanionTray(iconPath: string, actions: Actions) {
   tray.on("double-click", actions.settings);
   return {
     refresh(state: CompanionState) {
+      const displayName = state.name ?? "Mallow";
+      tray?.setToolTip(displayName);
+      const name =
+        process.platform === "win32"
+          ? displayName.replaceAll("&", "&&")
+          : displayName;
       menu = Menu.buildFromTemplate([
         {
           id: "show",
-          label: "Show Mallow",
+          label: `Show ${name}`,
           enabled: !state.visible,
           click: actions.show,
         },
         {
           id: "hide",
-          label: "Hide Mallow",
+          label: `Hide ${name}`,
           enabled: state.visible,
           click: actions.hide,
         },
+        {
+          id: "pause",
+          label: `Pause ${name}`,
+          enabled: !state.paused,
+          click: actions.pause,
+        },
+        {
+          id: "resume",
+          label: `Resume ${name}`,
+          enabled: state.paused,
+          click: actions.resume,
+        },
+        {
+          id: "focus",
+          label: "Focus mode",
+          type: "checkbox",
+          checked: state.focusMode,
+          click: actions.focus,
+        },
+        { id: "reset", label: "Reset position", click: actions.reset },
         { id: "settings", label: "Settings", click: actions.settings },
         { type: "separator" },
-        { id: "quit", label: "Quit Mallow", click: actions.quit },
+        { id: "quit", label: `Quit ${name}`, click: actions.quit },
       ]);
       tray?.setContextMenu(menu);
     },

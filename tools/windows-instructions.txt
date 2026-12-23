@@ -1,0 +1,32 @@
+Mallow private Windows package
+
+1. Extract the whole ZIP first (right-click it, Extract All). Do not run
+   anything from inside the ZIP window.
+2. This package is unsigned. Read any Windows warning; if Windows blocks it,
+   stop. Do not turn off any security settings.
+
+Install (no administrator access or developer tools needed):
+  Right-click Mallow.ps1 and choose "Run with PowerShell". On Windows 11 you may
+  need "Show more options" first. The window prints what it did and waits;
+  press Enter to close it. Then start Mallow from the Start menu.
+  (You can also open application\Mallow.exe directly for portable use.)
+
+Before installing, updating, rolling back or removing, turn off launch at login
+in Mallow's Settings and choose Quit from the tray icon.
+
+Update: extract the newer package into a new folder and run its Mallow.ps1 the
+same way. Your saves are backed up first, and the version you had stays as
+"previous". If an older "previous" already exists, it is replaced automatically.
+Backups are kept in %LOCALAPPDATA%\Mallow-Gift.
+
+Rollback or uninstall: open a normal PowerShell window and run one of:
+  & "$env:LOCALAPPDATA\Mallow-Gift\Mallow.ps1" -Action Rollback
+  & "$env:LOCALAPPDATA\Mallow-Gift\Mallow.ps1" -Action Uninstall
+You are asked a question first. To skip it, add an answer:
+  Rollback: -Saves restore (go back to the saves from before the update)
+            or -Saves keep (keep the latest saves)
+  Uninstall: -Data keep (keep all saves and backups)
+             or -Data remove (permanently delete Mallow's saves and backups)
+Add -NoPause if you do not want it to wait for Enter at the end.
+Unrelated files are never touched. Back up your saves yourself before choosing
+remove if you may want them again.

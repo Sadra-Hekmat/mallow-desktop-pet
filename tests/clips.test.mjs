@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import {
   copyFileSync,
+  readFileSync,
   mkdtempSync,
   rmSync,
   symlinkSync,
@@ -13,6 +14,9 @@ import { join } from "node:path";
 import { URL } from "node:url";
 import { crc32, deflateSync } from "node:zlib";
 import { validateClips } from "../tools/validate-clips.mjs";
+import { decodeRgbaPng } from "../tools/validate-atlas.mjs";
+import { AnimationPlayer } from "../dist/core/animation/player.js";
+import { reactionFor } from "../dist/core/content/presentation.js";
 
 function chunk(type, data) {
   const result = Buffer.alloc(data.length + 12);
@@ -391,4 +395,303 @@ test("accepts a specifically allowed sleep.png sheet", (t) => {
   });
   copyFileSync(join(directory, "idle.png"), join(directory, "sleep.png"));
   assert.equal(validateClips(manifestPath).frames[0].image, "sleep.png");
+});
+
+test("validates the authored running and landing contact rules", () => {
+  const manifest = validateClips("assets/atlases/clips.json");
+  for (const id of ["run_left", "run_right", "land_soft"]) {
+    const clip = manifest.clips.find((candidate) => candidate.id === id);
+    assert.ok(clip);
+    assert.ok(clip.frames.length >= 5);
+    assert.equal(clip.loop, id !== "land_soft");
+  }
+});
+
+test("rejects a grounded raster falsely labelled as an airborne frame", (t) => {
+  const { directory, manifestPath } = fixture(t, {
+    editManifest(m) {
+      m.frames[0].id = "land_soft_00";
+      m.frames[0].image = "run.png";
+      m.clips[1].frames[1].id = "land_soft_00";
+    },
+  });
+  copyFileSync(join(directory, "idle.png"), join(directory, "run.png"));
+  assert.throws(() => validateClips(manifestPath), /Baseline drift/);
+});
+
+test("validates the authored cursor and pounce sequence boundaries", () => {
+  const manifest = validateClips("assets/atlases/clips.json");
+  const timings = {
+    cursor_notice: 500,
+    cursor_track_left: 480,
+    cursor_track_right: 480,
+    cursor_track_up: 450,
+    cursor_track_down: 450,
+    hunt_focus: 400,
+    hunt_crouch: 500,
+    hunt_wiggle: 1200,
+    pounce_left: 400,
+    pounce_right: 400,
+    pounce_land_success: 600,
+    pounce_land_miss: 1000,
+  };
+  for (const [id, duration] of Object.entries(timings)) {
+    const clip = manifest.clips.find((candidate) => candidate.id === id);
+    assert.ok(clip);
+    assert.equal(clip.loop, false);
+    assert.equal(
+      clip.next,
+      id.startsWith("pounce_land_") ? "idle_stand" : null,
+    );
+    assert.equal(
+      clip.frames.reduce((sum, frame) => sum + frame.durationMs, 0),
+      duration,
+    );
+    assert.deepEqual(clip.safeAfter, [clip.frames.length - 1]);
+  }
+});
+
+test("rejects an incomplete belly pose even if a grounded pixel remains", (t) => {
+  const { directory, manifestPath } = fixture(t, {
+    editManifest(m) {
+      m.frames[0].image = "belly.png";
+    },
+    editPixels(pixels) {
+      pixels.fill(0);
+      pixels.set([0xf3, 0xd7, 0xa6, 255], (122 * width + 96) * 4);
+    },
+  });
+  copyFileSync(join(directory, "idle.png"), join(directory, "belly.png"));
+  assert.throws(() => validateClips(manifestPath), /Incomplete affection pose/);
+});
+
+test("validates affection sequences and all exposed belly masks", () => {
+  const manifest = validateClips("assets/atlases/clips.json");
+  const byId = new Map(manifest.clips.map((clip) => [clip.id, clip]));
+  for (const id of [
+    "kiss_trot_left",
+    "kiss_trot_right",
+    "belly_wait",
+    "belly_rub_light",
+    "belly_rub_happy",
+    "belly_rub_bliss",
+  ])
+    assert.equal(byId.get(id).loop, true);
+  for (const id of [
+    "click_notice",
+    "click_happy",
+    "click_annoyed_01",
+    "emotion_startled",
+    "kiss_notice",
+    "kiss_prepare",
+    "kiss",
+    "kiss_recover",
+    "belly_invite_notice",
+    "belly_roll_side",
+    "belly_roll_back",
+    "belly_overstimulated",
+    "belly_roll_away",
+  ])
+    assert.equal(byId.get(id).loop, false);
+  assert.equal(byId.get("click_notice").next, "click_happy");
+  assert.equal(byId.get("kiss_recover").next, "idle_stand");
+  assert.equal(byId.get("belly_roll_away").next, "idle_sit");
+  const frames = new Map(manifest.frames.map((frame) => [frame.id, frame]));
+  const sheets = new Map();
+  for (const clip of [
+    "belly_wait",
+    "belly_rub_light",
+    "belly_rub_happy",
+    "belly_rub_bliss",
+  ]) {
+    for (const { id } of byId.get(clip).frames) {
+      const frame = frames.get(id);
+      assert.ok(frame);
+      if (!sheets.has(frame.image))
+        sheets.set(
+          frame.image,
+          decodeRgbaPng(readFileSync(`assets/atlases/${frame.image}`)),
+        );
+      const { pixels, width } = sheets.get(frame.image);
+      for (let y = 43; y < 51; y++)
+        for (let x = 36; x < 46; x++) {
+          assert.deepEqual(
+            [
+              ...pixels.subarray(
+                ((frame.y + y) * width + frame.x + x) * 4,
+                ((frame.y + y) * width + frame.x + x) * 4 + 4,
+              ),
+            ],
+            [255, 240, 207, 255],
+          );
+        }
+    }
+  }
+});
+
+function edgeFixture(t, points, id = "edge_peek_left_00") {
+  const result = fixture(t, {
+    editManifest(m) {
+      m.frames[0].id = id;
+      m.frames[0].image = "edges.png";
+      m.clips[1].frames[1].id = id;
+    },
+    editPixels(pixels) {
+      pixels.fill(0);
+      for (const [x, y] of points) {
+        pixels.set([0xf3, 0xd7, 0xa6, 255], ((64 + y) * width + 64 + x) * 4);
+      }
+    },
+  });
+  copyFileSync(
+    join(result.directory, "idle.png"),
+    join(result.directory, "edges.png"),
+  );
+  return result.manifestPath;
+}
+
+test("permits intentional edge clipping, including separate boundary-connected portions", (t) => {
+  for (const [edge, points] of [
+    [
+      "left",
+      [
+        [0, 5],
+        [1, 5],
+        [0, 10],
+      ],
+    ],
+    [
+      "right",
+      [
+        [63, 5],
+        [62, 5],
+        [63, 10],
+      ],
+    ],
+    [
+      "bottom",
+      [
+        [5, 63],
+        [5, 62],
+        [10, 63],
+      ],
+    ],
+  ]) {
+    assert.doesNotThrow(() =>
+      validateClips(edgeFixture(t, points, `edge_peek_${edge}_00`)),
+    );
+  }
+});
+
+test("rejects unauthorized edges and detached clipped fragments", (t) => {
+  assert.throws(
+    () => validateClips(edgeFixture(t, [[63, 5]])),
+    /Nontransparent cell border/,
+  );
+  assert.throws(
+    () =>
+      validateClips(
+        edgeFixture(t, [
+          [0, 5],
+          [8, 8],
+        ]),
+      ),
+    /Detached clipped pixels/,
+  );
+  assert.throws(
+    () => validateClips(edgeFixture(t, [[8, 8]])),
+    /Baseline drift/,
+  );
+  assert.throws(
+    () => validateClips(edgeFixture(t, [[0, 5]], "edge_sit_left_corner_00")),
+    /Nontransparent cell border/,
+  );
+  assert.throws(
+    () =>
+      validateClips(
+        edgeFixture(t, [
+          [0, 5],
+          [0, 0],
+        ]),
+      ),
+    /Nontransparent cell border/,
+  );
+});
+
+test("validates all authored edge clips and their timing", () => {
+  const manifest = validateClips("assets/atlases/clips.json");
+  const byId = new Map(manifest.clips.map((clip) => [clip.id, clip]));
+  for (const edge of ["left", "right", "bottom"]) {
+    for (const action of ["peek", "retreat", "spawn", "hide"]) {
+      const clip = byId.get(`edge_${action}_${edge}`);
+      const partial = action === "peek" || action === "retreat";
+      const count = (partial ? 10 : 13) + Number(edge === "bottom");
+      assert.ok(clip);
+      assert.equal(clip.frames.length, count);
+      assert.equal(clip.loop, false);
+      assert.equal(clip.next, null);
+      assert.deepEqual(clip.safeAfter, [count - 1]);
+      assert.equal(
+        clip.frames.reduce((sum, frame) => sum + frame.durationMs, 0),
+        count * 80,
+      );
+    }
+    const ids = (action) =>
+      byId.get(`edge_${action}_${edge}`).frames.map((frame) => frame.id);
+    assert.deepEqual(ids("peek"), ids("retreat").reverse());
+    assert.deepEqual(ids("spawn"), ids("hide").reverse());
+  }
+  for (const edge of ["left", "right"]) {
+    const clip = byId.get(`edge_sit_${edge}_corner`);
+    assert.equal(clip.loop, true);
+    assert.equal(clip.frames.length, 4);
+    assert.equal(
+      clip.frames.reduce((sum, frame) => sum + frame.durationMs, 0),
+      1800,
+    );
+  }
+});
+
+test("content presentations reach the wait loops and every card action returns to idle", () => {
+  const { clips } = validateClips("assets/atlases/clips.json");
+  const reminder = {
+    kind: "reminder",
+    id: "sample",
+    title: "Sample",
+    quiet: false,
+  };
+  const fact = {
+    kind: "fact",
+    id: "sample",
+    text: "Sample",
+    source: "Example",
+  };
+  for (const [start, wait] of [
+    ["reminder_hold_sign", "reminder_wait"],
+    ["fact_present", "fact_wait"],
+  ]) {
+    const player = new AnimationPlayer(clips, start, 0);
+    const duration = clips
+      .find((clip) => clip.id === start)
+      .frames.reduce((sum, frame) => sum + frame.durationMs, 0);
+    assert.equal(player.advance(duration).clipId, wait);
+    assert.equal(player.advance(duration + 4000).clipId, wait);
+  }
+  for (const [card, action] of [
+    [reminder, "done"],
+    [reminder, "dismiss"],
+    [reminder, "snooze5"],
+    [reminder, "snooze10"],
+    [fact, "close"],
+  ]) {
+    const clip = reactionFor(card, action);
+    assert.ok(clip);
+    const player = new AnimationPlayer(clips, clip, 0);
+    const duration = clips
+      .find((entry) => entry.id === clip)
+      .frames.reduce((sum, frame) => sum + frame.durationMs, 0);
+    assert.equal(player.advance(duration).clipId, "idle_stand");
+  }
+  assert.equal(reactionFor(fact, "done"), null);
+  assert.equal(reactionFor(reminder, "close"), null);
 });

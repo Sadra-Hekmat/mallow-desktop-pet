@@ -1,0 +1,82 @@
+{
+  "result": "pass",
+  "platform": "darwin",
+  "arch": "x64",
+  "date": "2026-12-22T23:41:29.550Z",
+  "checks": [
+    {
+      "check": "app.isPackaged is true and userData is the isolated temp profile",
+      "result": "pass"
+    },
+    {
+      "check": "pet and settings windows exist; naming offered; no dev-only bridge members",
+      "result": "pass",
+      "settingsBridgeKeys": [
+        "getState",
+        "updateSettings",
+        "content",
+        "setCorner",
+        "resetPosition",
+        "setCursorPlay",
+        "setFocusMode",
+        "setClickReactions",
+        "setPeekFrequency",
+        "setVisibility",
+        "onStateChange",
+        "quit"
+      ],
+      "petBridgeKeys": [
+        "getState",
+        "beginEdge",
+        "returnEdgeHome",
+        "getHitMasks",
+        "hitFrame",
+        "pointer",
+        "kissApproach",
+        "walk",
+        "sampleCursor",
+        "pounce",
+        "reportNeeds",
+        "onStateChange"
+      ]
+    },
+    {
+      "check": "DevTools cannot open in any window",
+      "result": "pass",
+      "windows": [
+        "settings.html",
+        "pet.html"
+      ]
+    },
+    {
+      "check": "pet named through the Settings UI and persisted to settings.json",
+      "result": "pass"
+    },
+    {
+      "check": "launch at login reported unsupported on darwin (skipped)",
+      "result": "pass"
+    },
+    {
+      "check": "tray quit exits with code 0",
+      "result": "pass"
+    },
+    {
+      "check": "relaunch restores the saved name without offering naming again",
+      "result": "pass"
+    },
+    {
+      "check": "requests by scheme",
+      "counts": {
+        "file:": 20
+      },
+      "mainProcessNetworkAttempts": 0
+    },
+    {
+      "check": "no network requests; only local schemes: {\"file:\":20}",
+      "result": "pass"
+    }
+  ],
+  "notes": [
+    "Launch at login skipped: only supported in packaged Windows."
+  ]
+}

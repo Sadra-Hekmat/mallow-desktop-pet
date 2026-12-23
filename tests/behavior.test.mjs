@@ -136,3 +136,89 @@ test("a completed optional look is consumed once even for repeated snapshots", (
   assert.equal(first.needs.curiosity, 41);
   assert.deepEqual(first, second);
 });
+
+test("seeded movement requests respect availability, posture, rest and completion cooldown", () => {
+  function simulate(seed) {
+    const scheduler = new BehaviorScheduler(seed, 0);
+    const player = new AnimationPlayer(clips, "idle_stand", 0);
+    const walks = [];
+    let startedAt = null;
+    let endedAt = -Infinity;
+    let direction;
+    for (let now = 0; now <= 600000; now += 50) {
+      if (startedAt !== null && now - startedAt === 400)
+        player.request("walk_" + direction, now);
+      if (startedAt !== null && now - startedAt === 2400) {
+        player.request("idle_stand", now);
+        endedAt = now;
+        startedAt = null;
+      }
+      const animation = player.advance(now);
+      const state = scheduler.step(now, animation, {
+        available: ["right"],
+        active: startedAt !== null,
+      });
+      if (startedAt !== null) {
+        assert.equal(state.requestClip, null);
+        assert.equal(state.requestWalk, null);
+        assert.equal(
+          state.primary,
+          animation.clipId.startsWith("walk_") ? "walking" : "transition",
+        );
+      }
+      if (state.requestWalk) {
+        assert.equal(state.requestWalk, "right");
+        assert.ok(standing.has(animation.clipId));
+        assert.equal(state.requestClip, null);
+        assert.ok(now - endedAt >= 60000);
+        assert.ok(state.needs.sleepiness <= 75);
+        direction = state.requestWalk;
+        startedAt = now;
+        player.request("turn_" + direction, now);
+        walks.push(now);
+      }
+      if (state.requestClip) {
+        assert.ok(now - endedAt >= 5000);
+        player.request(state.requestClip, now);
+      }
+    }
+    return walks;
+  }
+  const walks = simulate(42);
+  assert.ok(walks.length > 0);
+  assert.deepEqual(walks, simulate(42));
+});
+
+test("sleep priority and pause prevent movement requests", () => {
+  const needs = {
+    energy: 85,
+    curiosity: 45,
+    affection: 30,
+    boredom: 10,
+    playfulness: 45,
+    sleepiness: 90,
+    annoyance: 0,
+  };
+  const scheduler = new BehaviorScheduler(42, 0, needs);
+  const animation = { clipId: "idle_stand", completed: [] };
+  const movement = { available: ["left", "right"], active: false };
+  let request;
+  for (let now = 0; now <= 10000; now += 1000) {
+    const state = scheduler.step(now, animation, movement);
+    assert.equal(state.requestWalk, null);
+    if (state.requestClip) request = state.requestClip;
+  }
+  assert.equal(request, "stand_to_sit");
+  scheduler.setPaused(true, 10000);
+  const state = scheduler.step(
+    20000,
+    { clipId: "walk_left", completed: [] },
+    {
+      ...movement,
+      active: true,
+    },
+  );
+  assert.equal(state.primary, "hidden");
+  assert.equal(state.requestWalk, null);
+  assert.equal(state.requestClip, null);
+});

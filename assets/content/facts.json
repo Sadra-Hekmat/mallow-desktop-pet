@@ -1,0 +1,110 @@
+[
+  {
+    "id": "mars-day",
+    "category": "space",
+    "text": "A day on Mars lasts about 24.6 Earth hours.",
+    "source": {
+      "name": "NASA Mars Facts",
+      "url": "https://science.nasa.gov/mars/facts/"
+    }
+  },
+  {
+    "id": "venus-spin",
+    "category": "space",
+    "text": "Venus takes longer to spin once than to orbit the Sun.",
+    "source": {
+      "name": "NASA Venus Facts",
+      "url": "https://science.nasa.gov/venus/venus-facts/"
+    }
+  },
+  {
+    "id": "moon-distance",
+    "category": "space",
+    "text": "The Moon is moving away from Earth by about 3.8 centimeters each year.",
+    "source": {
+      "name": "NASA LADEE press kit",
+      "url": "https://science.nasa.gov/wp-content/uploads/2023/05/ladee-press-kit-08292013.pdf#page=6"
+    }
+  },
+  {
+    "id": "octopus-hearts",
+    "category": "animals",
+    "text": "An octopus has three hearts.",
+    "source": {
+      "name": "Natural History Museum",
+      "url": "https://www.nhm.ac.uk/discover/octopuses-keep-surprising-us-here-are-eight-examples-how.html"
+    }
+  },
+  {
+    "id": "honeybees-dance",
+    "category": "animals",
+    "text": "Honeybees can use a waggle dance to tell nestmates where food is.",
+    "source": {
+      "name": "NC State Extension",
+      "url": "https://content.ces.ncsu.edu/honey-bee-dance-language"
+    }
+  },
+  {
+    "id": "cat-whiskers",
+    "category": "animals",
+    "text": "A cat’s whiskers help it sense nearby objects and spaces.",
+    "source": {
+      "name": "VCA Animal Hospitals",
+      "url": "https://vcahospitals.com/know-your-pet/why-do-cats-have-whiskers"
+    }
+  },
+  {
+    "id": "sharks-old",
+    "category": "nature",
+    "text": "Sharks have existed for hundreds of millions of years, before trees appeared.",
+    "source": {
+      "name": "Natural History Museum",
+      "url": "https://www.nhm.ac.uk/discover/shark-evolution-a-450-million-year-timeline.html"
+    }
+  },
+  {
+    "id": "lightning-hot",
+    "category": "nature",
+    "text": "A lightning channel can heat the surrounding air to about 30,000 °C.",
+    "source": {
+      "name": "NOAA National Weather Service",
+      "url": "https://www.weather.gov/source/zhu/ZHU_Training_Page/lightning_stuff/lightning2/thunder.html"
+    }
+  },
+  {
+    "id": "water-boil",
+    "category": "science",
+    "text": "At sea level, pure water boils at 100 °C.",
+    "source": {
+      "name": "USGS Water Science School",
+      "url": "https://pubs.usgs.gov/gip/219/gip219.pdf#page=2"
+    }
+  },
+  {
+    "id": "sound-water",
+    "category": "science",
+    "text": "Sound travels faster through water than through air.",
+    "source": {
+      "name": "NOAA Ocean Service",
+      "url": "https://oceanservice.noaa.gov/facts/sound.html"
+    }
+  },
+  {
+    "id": "blue-sky",
+    "category": "science",
+    "text": "The sky looks blue because air scatters blue sunlight more than red sunlight.",
+    "source": {
+      "name": "NASA Space Place",
+      "url": "https://spaceplace.nasa.gov/blue-sky/en/"
+    }
+  },
+  {
+    "id": "plant-light",
+    "category": "nature",
+    "text": "Plants use light energy to turn water and carbon dioxide into sugars.",
+    "source": {
+      "name": "National Geographic Education",
+      "url": "https://education.nationalgeographic.org/resource/photosynthesis/"
+    }
+  }
+]

@@ -53,6 +53,7 @@ export type NeedsEvent =
   | "PET_CLICKED_REPEATEDLY"
   | "CURSOR_MOVED_NEARBY"
   | "CURSOR_STOPPED"
+  | "KISS_RECEIVED"
   | "PET_BELLY_PETTED"
   | "POUNCE_SUCCEEDED"
   | "LOOK_COMPLETED";
@@ -62,6 +63,7 @@ const influences: Record<NeedsEvent, Partial<PetNeeds>> = {
   PET_CLICKED_REPEATEDLY: { annoyance: 8 },
   CURSOR_MOVED_NEARBY: { curiosity: 3 },
   CURSOR_STOPPED: { curiosity: -1 },
+  KISS_RECEIVED: { affection: 8 },
   PET_BELLY_PETTED: { affection: 1 },
   POUNCE_SUCCEEDED: { playfulness: -8, boredom: -8, energy: -5 },
   LOOK_COMPLETED: { curiosity: -4, boredom: -5 },

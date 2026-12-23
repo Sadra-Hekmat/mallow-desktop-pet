@@ -1,0 +1,144 @@
+[
+  {
+    "direction": "left",
+    "cancelled": false,
+    "start": {
+      "x": 1464,
+      "y": 834,
+      "width": 192,
+      "height": 192
+    },
+    "samples": [
+      1461,
+      1458,
+      1454,
+      1451,
+      1447,
+      1444,
+      1441,
+      1437,
+      1434,
+      1431
+    ],
+    "arrival": {
+      "x": 1344,
+      "y": 834,
+      "width": 192,
+      "height": 192
+    },
+    "final": {
+      "x": 1464,
+      "y": 834,
+      "width": 192,
+      "height": 192
+    },
+    "pivot": "96,177",
+    "trace": [
+      {
+        "clip": "idle_stand",
+        "primary": "standing"
+      },
+      {
+        "clip": "turn_left",
+        "primary": "transition"
+      },
+      {
+        "clip": "walk_left",
+        "primary": "walking"
+      }
+    ]
+  },
+  {
+    "direction": "right",
+    "cancelled": false,
+    "start": {
+      "x": 24,
+      "y": 834,
+      "width": 192,
+      "height": 192
+    },
+    "samples": [
+      27,
+      31,
+      34,
+      38,
+      41,
+      45,
+      48,
+      51,
+      54,
+      57
+    ],
+    "arrival": {
+      "x": 144,
+      "y": 834,
+      "width": 192,
+      "height": 192
+    },
+    "final": {
+      "x": 24,
+      "y": 834,
+      "width": 192,
+      "height": 192
+    },
+    "pivot": "96,177",
+    "trace": [
+      {
+        "clip": "idle_stand",
+        "primary": "standing"
+      },
+      {
+        "clip": "turn_right",
+        "primary": "transition"
+      },
+      {
+        "clip": "walk_right",
+        "primary": "walking"
+      }
+    ]
+  },
+  {
+    "direction": "left",
+    "cancelled": true,
+    "start": {
+      "x": 1464,
+      "y": 834,
+      "width": 192,
+      "height": 192
+    },
+    "samples": [
+      1460,
+      1456,
+      1453,
+      1450,
+      1447,
+      1443,
+      1439,
+      1436,
+      1433,
+      1430
+    ],
+    "arrival": null,
+    "final": {
+      "x": 1430,
+      "y": 834,
+      "width": 192,
+      "height": 192
+    },
+    "pivot": "96,177",
+    "trace": [
+      {
+        "clip": "idle_stand",
+        "primary": "standing"
+      },
+      {
+        "clip": "turn_left",
+        "primary": "transition"
+      },
+      {
+        "clip": "walk_left",
+        "primary": "walking"
+      }
+    ]
+  }
+]

@@ -1,6 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import "./settings.css";
+import type { PeekFrequency } from "../core/movement/edges";
+import { ContentSettingsPanel } from "./content-settings";
+import { normalizeName } from "../core/settings";
 
 function Clover() {
   return (
@@ -27,8 +30,29 @@ function Clover() {
   );
 }
 
+function SettingRow({
+  label,
+  description,
+  children,
+}: {
+  label: string;
+  description: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="setting-row">
+      <div className="setting-copy">
+        <h3>{label}</h3>
+        <p>{description}</p>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 function Settings() {
   const [state, setState] = useState<CompanionState | null>(null);
+  const [nameDraft, setNameDraft] = useState("");
   const [changing, setChanging] = useState(false);
   const [quitting, setQuitting] = useState(false);
   const [error, setError] = useState("");
@@ -92,7 +116,82 @@ function Settings() {
     }
   }
 
+  const petName = state?.name ?? "Mallow";
+  useEffect(() => {
+    document.title = `${petName} settings`;
+    setNameDraft(state?.name ?? "");
+  }, [state?.name, petName]);
+
+  function patchSettings(
+    patch: Parameters<typeof window.companion.updateSettings>[0],
+  ) {
+    return updateSetting(async () => {
+      setState(await window.companion.updateSettings(patch));
+    }, "Could not save your setting. Please try again.");
+  }
+
   const unavailable = !state || changing || quitting;
+
+  function toggle(
+    label: string,
+    description: string,
+    checked: boolean,
+    action: () => void,
+    disabled = false,
+  ) {
+    return (
+      <SettingRow label={label} description={description}>
+        <button
+          type="button"
+          className="switch"
+          role="switch"
+          aria-label={label}
+          aria-checked={checked}
+          disabled={unavailable || disabled}
+          onClick={action}
+        >
+          <span className="switch-thumb" />
+        </button>
+      </SettingRow>
+    );
+  }
+
+  const trimmedName = nameDraft.trim();
+  let validName = false;
+  try {
+    normalizeName(nameDraft);
+    validName = true;
+  } catch {
+    /* Show the input guidance. */
+  }
+
+  async function playSoundSample() {
+    if (!state || state.muted || state.volume === 0) return;
+    const audio = new AudioContext();
+    try {
+      await audio.resume();
+      const tone = audio.createOscillator();
+      const gain = audio.createGain();
+      tone.type = "sine";
+      tone.frequency.setValueAtTime(660, audio.currentTime);
+      tone.frequency.setValueAtTime(880, audio.currentTime + 0.12);
+      gain.gain.setValueAtTime(0, audio.currentTime);
+      gain.gain.linearRampToValueAtTime(
+        (state.volume / 100) * 0.08,
+        audio.currentTime + 0.03,
+      );
+      gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.3);
+      tone.connect(gain).connect(audio.destination);
+      const ended = new Promise<void>((resolve) =>
+        tone.addEventListener("ended", () => resolve(), { once: true }),
+      );
+      tone.start();
+      tone.stop(audio.currentTime + 0.32);
+      await ended;
+    } finally {
+      await audio.close();
+    }
+  }
 
   async function quit() {
     setQuitting(true);
@@ -100,7 +199,7 @@ function Settings() {
     try {
       await window.companion.quit();
     } catch {
-      setError("Could not quit Mallow. Please try again.");
+      setError(`Could not quit ${petName}. Please try again.`);
       setQuitting(false);
     }
   }
@@ -112,7 +211,7 @@ function Settings() {
           <Clover />
         </div>
         <div>
-          <h1>Mallow</h1>
+          <h1>{petName}</h1>
           <p>Desktop companion settings</p>
         </div>
       </header>
@@ -121,30 +220,85 @@ function Settings() {
         <p className="intro-details">
           {state ? (
             <>
-              Mallow is{" "}
+              {petName} is{" "}
               <strong>
                 {state.activity === "hidden"
                   ? "resting off-screen"
-                  : state.activity === "preview"
-                    ? "previewing an animation"
-                    : state.activity === "standing"
-                      ? "awake"
-                      : state.activity === "transition"
-                        ? "getting comfortable"
-                        : state.activity === "seated"
-                          ? "sitting"
-                          : state.activity === "waking"
-                            ? "waking up"
-                            : "sleeping"}
+                  : state.activity === "paused"
+                    ? "paused"
+                    : state.activity === "reminder"
+                      ? "showing a reminder"
+                      : state.activity === "fact"
+                        ? "sharing a fact"
+                        : state.activity === "preview"
+                          ? "previewing an animation"
+                          : state.activity === "standing"
+                            ? "awake"
+                            : state.activity === "walking"
+                              ? "walking"
+                              : state.activity === "playing"
+                                ? "playing"
+                                : state.activity === "peeking"
+                                  ? "peeking"
+                                  : state.activity === "affection"
+                                    ? "enjoying your company"
+                                    : state.activity === "transition"
+                                      ? "getting comfortable"
+                                      : state.activity === "seated"
+                                        ? "sitting"
+                                        : state.activity === "waking"
+                                          ? "waking up"
+                                          : "sleeping"}
               </strong>
               , feeling {state.mood}.
             </>
           ) : (
-            "Mallow lives on your desktop."
+            `${petName} lives on your desktop.`
           )}{" "}
           Use the tray icon to reopen settings.
         </p>
       </div>
+
+      {state && (
+        <section className="surface-settings" aria-labelledby="adoption-title">
+          <h2 id="adoption-title">
+            {state.name ? "Your companion" : "Choose your companion's name"}
+          </h2>
+          <form
+            className="name-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (validName) void patchSettings({ name: trimmedName });
+            }}
+          >
+            <label htmlFor="pet-name">Pet name</label>
+            <div className="preview-actions">
+              <input
+                id="pet-name"
+                value={nameDraft}
+                maxLength={1024}
+                placeholder="Choose a name"
+                disabled={unavailable}
+                onChange={(event) => setNameDraft(event.target.value)}
+                required
+                aria-describedby="name-help"
+              />
+              <button
+                className="quit-button"
+                disabled={
+                  unavailable || !validName || trimmedName === state.name
+                }
+              >
+                {state.name ? "Rename" : "Adopt"}
+              </button>
+            </div>
+            <p id="name-help">
+              Choose a name with 1 to 32 characters. You can rename your
+              companion anytime.
+            </p>
+          </form>
+        </section>
+      )}
 
       <section className="surface-settings" aria-labelledby="surface-title">
         <h2 id="surface-title">Desktop companion</h2>
@@ -152,7 +306,7 @@ function Settings() {
           <div className="setting-copy">
             <h3 id="visibility-label">Show pet</h3>
             <p id="visibility-description">
-              Keep Mallow visible on your desktop.
+              Keep {petName} visible on your desktop.
             </p>
           </div>
           <button
@@ -174,6 +328,77 @@ function Settings() {
             <span className="switch-thumb" />
           </button>
         </div>
+        {toggle(
+          "Pause pet",
+          "Pause animation, movement and content.",
+          state?.paused ?? false,
+          () => void patchSettings({ paused: !state?.paused }),
+        )}
+        {toggle(
+          "Reduced motion",
+          "Keep your companion stationary with gentle animations.",
+          state?.reducedMotion ?? false,
+          () => void patchSettings({ reducedMotion: !state?.reducedMotion }),
+        )}
+        {toggle(
+          "Always on top",
+          "Keep your companion above other windows.",
+          state?.alwaysOnTop ?? false,
+          () => void patchSettings({ alwaysOnTop: !state?.alwaysOnTop }),
+        )}
+        <SettingRow
+          label="Pet size"
+          description="Choose the size of your companion."
+        >
+          <select
+            className="peek-frequency"
+            aria-label="Pet size"
+            disabled={unavailable}
+            value={state?.scale ?? 3}
+            onChange={(event) =>
+              void patchSettings({
+                scale: Number(event.target.value) as 2 | 3 | 4,
+              })
+            }
+          >
+            <option value="2">Small</option>
+            <option value="3">Medium</option>
+            <option value="4">Large</option>
+          </select>
+        </SettingRow>
+        <SettingRow
+          label="Preferred monitor"
+          description="Choose the desktop where your companion lives."
+        >
+          <select
+            className="peek-frequency monitor-select"
+            aria-label="Preferred monitor"
+            disabled={unavailable}
+            value={state?.preferredDisplayId ?? ""}
+            onChange={(event) =>
+              void patchSettings({
+                preferredDisplayId:
+                  event.target.value === "" ? null : Number(event.target.value),
+              })
+            }
+          >
+            <option value="">Primary (auto)</option>
+            {state?.preferredDisplayId !== null &&
+              state?.preferredDisplayId !== undefined &&
+              !state.displays.some(
+                (display) => display.id === state.preferredDisplayId,
+              ) && (
+                <option value={state.preferredDisplayId}>
+                  Unavailable (using primary)
+                </option>
+              )}
+            {state?.displays.map((display) => (
+              <option key={display.id} value={display.id}>
+                {display.label}
+              </option>
+            ))}
+          </select>
+        </SettingRow>
         <div className="corner-setting">
           <h3 id="corner-label">Desktop corner</h3>
           <div
@@ -191,7 +416,7 @@ function Settings() {
                 onClick={() =>
                   void updateSetting(
                     () => window.companion.setCorner(corner),
-                    "Could not move Mallow. Please try again.",
+                    `Could not move ${petName}. Please try again.`,
                   )
                 }
               >
@@ -203,6 +428,19 @@ function Settings() {
               </button>
             ))}
           </div>
+          <button
+            type="button"
+            className="quit-button reset-position"
+            disabled={unavailable}
+            onClick={() =>
+              void updateSetting(
+                () => window.companion.resetPosition(),
+                `Could not reset ${petName}'s position. Please try again.`,
+              )
+            }
+          >
+            Reset position
+          </button>
         </div>
         {window.companion.setOutline && (
           <div className="setting-row">
@@ -234,6 +472,190 @@ function Settings() {
         )}
       </section>
 
+      <section className="surface-settings" aria-labelledby="play-title">
+        <h2 id="play-title">Play and focus</h2>
+        <div className="setting-row">
+          <div className="setting-copy">
+            <h3 id="cursor-play-label">Cursor play</h3>
+            <p id="cursor-play-description">
+              {petName} can notice your pointer when you're idle.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="switch"
+            role="switch"
+            aria-checked={state?.cursorPlay ?? false}
+            aria-labelledby="cursor-play-label"
+            aria-describedby="cursor-play-description"
+            disabled={unavailable}
+            onClick={() =>
+              state &&
+              void updateSetting(
+                () => window.companion.setCursorPlay(!state.cursorPlay),
+                "Could not update cursor play. Please try again.",
+              )
+            }
+          >
+            <span className="switch-thumb" />
+          </button>
+        </div>
+        {toggle(
+          "Pounce at pointer",
+          "Allow playful pounces during cursor play.",
+          state?.pounceEnabled ?? false,
+          () => void patchSettings({ pounceEnabled: !state?.pounceEnabled }),
+        )}
+        <div className="setting-row">
+          <div className="setting-copy">
+            <h3 id="focus-mode-label">Focus mode</h3>
+            <p id="focus-mode-description">
+              Pause pointer play, affection interactions and edge peeks while
+              you work.{" "}
+              {state?.focusShortcut
+                ? `Shortcut: ${state.focusShortcut}.`
+                : "Keyboard shortcut unavailable."}
+            </p>
+          </div>
+          <button
+            type="button"
+            className="switch"
+            role="switch"
+            aria-checked={state?.focusMode ?? false}
+            aria-labelledby="focus-mode-label"
+            aria-describedby="focus-mode-description"
+            disabled={unavailable}
+            onClick={() =>
+              state &&
+              void updateSetting(
+                () => window.companion.setFocusMode(!state.focusMode),
+                "Could not update focus mode. Please try again.",
+              )
+            }
+          >
+            <span className="switch-thumb" />
+          </button>
+        </div>
+        <div className="setting-row">
+          <div className="setting-copy">
+            <h3 id="click-reactions-label">Affection interactions</h3>
+            <p id="click-reactions-description">
+              Allow body clicks, kisses and belly rubs.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="switch"
+            role="switch"
+            aria-checked={state?.clickReactions ?? false}
+            aria-labelledby="click-reactions-label"
+            aria-describedby="click-reactions-description"
+            disabled={unavailable}
+            onClick={() =>
+              state &&
+              void updateSetting(
+                () => window.companion.setClickReactions(!state.clickReactions),
+                "Could not update affection interactions. Please try again.",
+              )
+            }
+          >
+            <span className="switch-thumb" />
+          </button>
+        </div>
+        <div className="setting-row">
+          <div className="setting-copy">
+            <h3 id="peek-frequency-label">Edge peeks</h3>
+            <p id="peek-frequency-description">
+              {petName} may peek when first shown if enabled. Occasional peeks
+              happen at most once every 2 minutes, frequent peeks once every
+              minute.
+            </p>
+          </div>
+          <select
+            className="peek-frequency"
+            aria-labelledby="peek-frequency-label"
+            aria-describedby="peek-frequency-description"
+            value={state?.peekFrequency ?? "off"}
+            disabled={unavailable}
+            onChange={(event) => {
+              const frequency = event.target.value as PeekFrequency;
+              void updateSetting(
+                () => window.companion.setPeekFrequency(frequency),
+                "Could not update edge peeks. Please try again.",
+              );
+            }}
+          >
+            <option value="off">Off</option>
+            <option value="occasional">Occasional</option>
+            <option value="frequent">Frequent</option>
+          </select>
+        </div>
+      </section>
+
+      <section className="surface-settings" aria-labelledby="preferences-title">
+        <h2 id="preferences-title">Sound and startup</h2>
+        {toggle(
+          "Mute",
+          "Silence companion sounds.",
+          state?.muted ?? false,
+          () => void patchSettings({ muted: !state?.muted }),
+        )}
+        <SettingRow label="Volume" description="Adjust companion sound volume.">
+          <select
+            aria-label="Volume"
+            className="peek-frequency"
+            disabled={unavailable}
+            value={state?.volume ?? 0}
+            onChange={(event) =>
+              void patchSettings({ volume: Number(event.target.value) })
+            }
+          >
+            {Array.from({ length: 101 }, (_, volume) => (
+              <option key={volume} value={volume}>
+                {volume}%
+              </option>
+            ))}
+          </select>
+        </SettingRow>
+        <div className="setting-row">
+          <div className="setting-copy">
+            <h3>Sound preview</h3>
+            <p>Preview the current volume with a soft chime.</p>
+          </div>
+          <button
+            type="button"
+            className="quit-button"
+            disabled={unavailable || state?.muted || !state?.volume}
+            onClick={() =>
+              void updateSetting(
+                playSoundSample,
+                "Could not play the sound preview.",
+              )
+            }
+          >
+            Play sample
+          </button>
+        </div>
+        {toggle(
+          "Launch at login",
+          state?.loginSupported
+            ? "Start your companion when you sign in."
+            : "Available in the installed Windows app.",
+          state?.launchAtLogin ?? false,
+          () => void patchSettings({ launchAtLogin: !state?.launchAtLogin }),
+          !state?.loginSupported,
+        )}
+      </section>
+
+      <ContentSettingsPanel
+        reminderControl={toggle(
+          "Show reminders",
+          "Allow reminder cards to appear when due.",
+          state?.remindersEnabled ?? false,
+          () =>
+            void patchSettings({ remindersEnabled: !state?.remindersEnabled }),
+        )}
+      />
       {window.companion.preview && previewClips.length > 0 && (
         <section className="preview-setting" aria-labelledby="preview-title">
           <h2 id="preview-title">Animation preview</h2>
@@ -269,12 +691,75 @@ function Settings() {
             </button>
           </div>
           <p role="status">
-            {playing
-              ? `Selected: ${playing.replaceAll("_", " ")}`
-              : state?.visible
-                ? "Automatic routine running"
-                : "Automatic routine when shown"}
+            {state?.paused
+              ? "Pet paused"
+              : playing
+                ? `Selected: ${playing.replaceAll("_", " ")}`
+                : state?.visible
+                  ? "Automatic routine running"
+                  : "Automatic routine when shown"}
           </p>
+          <div
+            className="affection-debug"
+            aria-label="Test affection interactions"
+            role="group"
+          >
+            {(
+              [
+                ["kiss-left", "Kiss left"],
+                ["kiss-right", "Kiss right"],
+                ["belly", "Belly invitation"],
+              ] as const
+            ).map(([kind, label]) => (
+              <button
+                key={kind}
+                type="button"
+                className="quit-button"
+                disabled={
+                  unavailable ||
+                  playing !== null ||
+                  !state?.visible ||
+                  !state.clickReactions ||
+                  state.focusMode
+                }
+                onClick={() =>
+                  void updateSetting(
+                    () => window.companion.preview!.triggerAffection(kind),
+                    "Could not start affection interaction.",
+                  )
+                }
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div
+            className="affection-debug"
+            role="group"
+            aria-label="Test edge peeks"
+          >
+            {(["left", "right", "bottom"] as const).map((edge) => (
+              <button
+                key={edge}
+                type="button"
+                className="quit-button"
+                disabled={
+                  unavailable ||
+                  playing !== null ||
+                  !state?.visible ||
+                  state.focusMode
+                }
+                onClick={() =>
+                  void updateSetting(
+                    () => window.companion.preview!.triggerEdge(edge),
+                    "Could not start edge peek.",
+                  )
+                }
+              >
+                Peek {edge}
+              </button>
+            ))}
+          </div>
         </section>
       )}
 
@@ -303,7 +788,7 @@ function Settings() {
           disabled={quitting || changing}
           onClick={() => void quit()}
         >
-          {quitting ? "Quitting…" : "Quit Mallow"}
+          {quitting ? "Quitting…" : `Quit ${petName}`}
         </button>
       </footer>
     </main>
