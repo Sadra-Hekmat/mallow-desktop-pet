@@ -53,11 +53,12 @@ async function installInputFixture(app) {
     if (typeof pet.setShape === "function") {
       const shape = pet.setShape.bind(pet);
       pet.setShape = (rects) => {
+        shape(rects);
         globalThis.mallowInputFixture.shape = rects;
-        return shape(rects);
       };
     }
     pet.setIgnoreMouseEvents = (ignored, options) => {
+      original(ignored, options);
       const fixture = globalThis.mallowInputFixture;
       fixture.ignored = ignored;
       fixture.forward = !!options?.forward;
@@ -66,7 +67,6 @@ async function installInputFixture(app) {
         fixture.transitions.at(-1)?.forward !== fixture.forward
       )
         fixture.transitions.push({ ignored, forward: fixture.forward });
-      return original(ignored, options);
     };
     screen.getCursorScreenPoint = () => ({
       ...globalThis.mallowInputFixture.point,
@@ -101,18 +101,41 @@ async function gateState(app) {
   }));
 }
 
-async function waitGate(app, ignored, forward) {
+async function waitForGate(app, description, matches) {
   for (let attempt = 0; attempt < 40; attempt++) {
     const state = await gateState(app);
-    if (
-      state.ignored === ignored &&
-      (forward === undefined || state.forward === forward)
-    )
-      return state;
+    if (matches(state)) return state;
     await pause(50);
   }
   assert.fail(
-    `Native gate did not reach expected state: ${JSON.stringify(await gateState(app))}`,
+    `Native gate did not reach ${description}: ${JSON.stringify(await gateState(app))}`,
+  );
+}
+
+function waitGate(app, ignored, forward) {
+  return waitForGate(
+    app,
+    `ignored=${ignored}, forward=${forward}`,
+    (state) =>
+      state.ignored === ignored &&
+      (forward === undefined || state.forward === forward),
+  );
+}
+
+function shapeContains(shape, x, y) {
+  return shape.some(
+    (rect) =>
+      x >= rect.x &&
+      x < rect.x + rect.width &&
+      y >= rect.y &&
+      y < rect.y + rect.height,
+  );
+}
+
+function acceptsBodyPoint(state, x, y) {
+  return (
+    !state.ignored &&
+    (state.shape.length === 0 || shapeContains(state.shape, x, y))
   );
 }
 
@@ -217,18 +240,13 @@ async function verifyClicks(deps) {
         .find((page) => page.url().startsWith("data:text/html"));
       assert.ok(editor);
       await move(app, pet, 2, 2);
-      const paddingGate = await gateState(app);
-      if (paddingGate.shape.length)
-        assert.ok(
-          !paddingGate.shape.some(
-            (rect) =>
-              2 >= rect.x &&
-              2 < rect.x + rect.width &&
-              2 >= rect.y &&
-              2 < rect.y + rect.height,
-          ),
-        );
-      else await waitGate(app, true, true);
+      // The first body mask IPC can arrive after the canvas reports body mode.
+      // Windows can pass padding through a native shape with ignoring disabled.
+      await waitForGate(app, "click-through padding", (state) =>
+        state.shape.length > 0
+          ? !state.ignored && !shapeContains(state.shape, 2, 2)
+          : state.ignored && state.forward,
+      );
       const before = await needs(pet);
       await pet.mouse.click(2, 2);
       await editor.getByLabel("Input check").fill("Padding input");
@@ -241,11 +259,12 @@ async function verifyClicks(deps) {
       );
       assert.ok((await needs(pet)).affection <= before.affection + 1);
       await move(app, pet, 73, 91);
-      await waitGate(app, false);
+      await waitForGate(app, "an interactive body point", (state) =>
+        acceptsBodyPoint(state, 73, 91),
+      );
       await pause(650);
-      assert.equal(
-        (await gateState(app)).ignored,
-        false,
+      assert.ok(
+        acceptsBodyPoint(await gateState(app), 73, 91),
         "Stationary body must remain interactive",
       );
       await pet.mouse.click(73, 91);
@@ -273,7 +292,11 @@ async function verifyClicks(deps) {
         .locator('canvas[data-hit-mode="body"]')
         .waitFor({ timeout: 15000 });
       await move(app, pet, 73, 91);
-      await waitGate(app, false);
+      await waitForGate(
+        app,
+        "an interactive body point after cooldown",
+        (state) => acceptsBodyPoint(state, 73, 91),
+      );
       await switchTo(settings, "Focus mode", true);
       await waitGate(app, true, false);
       await switchTo(settings, "Focus mode", false);

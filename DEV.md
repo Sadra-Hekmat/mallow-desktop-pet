@@ -9,7 +9,7 @@
 
 ## Copy this into Sol for the next task
 
-> Continue P10.2/P10.3. Read the latest report and Phase 10 in docs/plan.md. Read the newest Windows CI run of `.github/workflows/desktop.yml` (jobs verify, package, windows-package) and fix any Windows-only failure, then rerun `npm run check` and `npm run smoke` locally. Use the CI-tested `Mallow-win32-x64` artifact for the laptop and record its SHA-256. Walk the owner through the laptop section of docs/windows-checks.md and record each observation. Never mark untested hardware behavior as passed.
+> Continue P10.2/P10.3. Read the latest report and Phase 10 in docs/plan.md. The first run passed both package jobs and failed the Windows development smoke at the affection input gate. Run the updated smoke on a private remote and require all three Desktop jobs to pass. Use that run's `Mallow-win32-x64` artifact for the laptop and record its SHA-256. Walk the owner through the laptop section of docs/windows-checks.md and record each observation.
 
 For later sessions replace the example with the next ID from the report. When splitting work, give each worker one independent output and non-overlapping files. The orchestrator owns the plan, integration, verification and user communication.
 
@@ -26,7 +26,7 @@ Run from the repository root in a graphical desktop session. Use Node 24.x with 
 | `npm test` | Compile core and desktop code and run the Node unit tests |
 | `npm run check` | Lint, build and run all unit tests |
 | `npm run smoke` | Launch isolated test profiles, play all 76 clips, test native walk/pounce/kiss movement, click gates, belly gestures, edge peeks and entrance, reminder/fact cards, interruption, display recovery, needs and preferences, adoption/rename, preferences, recovery, tray and quit |
-| `node tests/smoke.mjs --affection-only` | Run the affection-specific desktop regression on the last built app |
+| `node tests/smoke.mjs --affection-only` | Run the affection and edge desktop regressions on the last built app |
 | `node tests/smoke.mjs --edge-only` | Run the three edge sequences, recovery and preferences in isolated native test profiles against the last build |
 | `node tests/smoke.mjs --content-only` | Exercise local reminder editor, card actions, synthetic clock and suspend, fact preferences and restart |
 | `node tests/smoke.mjs --adoption-only` | Exercise name validation, personalized cards, scale, pause, topmost, tray recovery, restart and malformed settings recovery |
@@ -64,7 +64,7 @@ The seed is randomized at ordinary startup. Only unpackaged development supports
 
 ## Verification and release
 
-`.github/workflows/desktop.yml` runs on push, pull request and manual dispatch in a private GitHub repository:
+`.github/workflows/desktop.yml` runs on push, pull request and manual dispatch. The package job requires a private GitHub repository.
 
 - **verify** (Windows): `npm ci`, `npm run check`, `npm run smoke`.
 - **package** (Ubuntu): builds, downloads the official Electron runtime and checksums, and runs the packager for x64.

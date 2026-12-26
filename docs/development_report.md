@@ -1,8 +1,8 @@
 # Development report
 
-## Where we are · 23 December 2026
+## Where we are · 24 December 2026
 
-**Phase 10: the x64 release candidate is built and verified on the Mac. Windows has not run it yet.** Reduced motion, original sound cues, the full regression, the private x64 package, its installer and a packaged-app smoke all pass locally. A two-hour resource run passed with 0.29% mean idle CPU and no memory growth. The next gate is the private GitHub Windows workflow, then her laptop. The executable is unsigned because the official Electron Windows runtime is unsigned.
+**Phase 10 is in progress.** The first Windows CI run passed the packaged app, installer, update, rollback and uninstall checks. The Windows development smoke failed at the affection input gate. The updated smoke waits for either an applied Windows shape or the dynamic input gate. The repository is public. The gift still needs a green private run and physical laptop acceptance. [First Windows CI run](https://github.com/Sadra-Hekmat/Setare-pet/actions/runs/51292669823)
 
 [First-run naming](evidence/phase-9-adoption.png) · [Named settings](evidence/phase-9-named.png) · [Desktop controls](evidence/phase-9-settings.png) · [Personalized card](evidence/phase-9-personalized-card.png) · [Native evidence](evidence/phase-9-adoption.json) · [Developer guide](../DEV.md) · [Plan](plan.md) · [Windows checks](windows-checks.md)
 
@@ -19,7 +19,7 @@
 | 7 · Edge behavior | Passed locally | Left, right and bottom peeking, spawn, corner sit, safe recovery and frequency controls |
 | 8 · Content | Passed locally | Local reminders, animated cards and curated English facts |
 | 9 · Adoption | Passed locally | First-run naming, persistent settings, native controls and recovery |
-| 10 · Windows release | Release candidate built; Windows CI and laptop pending | Reduced motion, sound cues, x64 ZIP with per-user installer, rollback and keep/remove uninstall |
+| 10 · Windows release | Windows packaging passed. Private CI rerun and laptop pending. | Reduced motion, sound cues, x64 ZIP with per-user installer, rollback and keep/remove uninstall |
 | Android companion | Later | Separate touch experience after Windows acceptance |
 
 ### Decisions to preserve
@@ -31,7 +31,7 @@
 
 ### Next three steps
 
-1. **P10.2** — Sadra creates the private GitHub repository and pushes. All three Desktop jobs (verify, package, windows-package) must be green. Fix any Windows-only failure and rerun.
+1. **P10.2** — Sadra will commit the updates in the existing repository. Confirm that repository is private before the next gift build. All three Desktop jobs (verify, package, windows-package) must pass.
 2. **P10.3** — Check Smart App Control on her laptop. Copy the CI-tested `Mallow-win32-x64` ZIP by USB and run the laptop sections of the [Windows sheet](windows-checks.md), including the two-hour observation.
 3. **Hand-over** — Remove test saves with the hand-over reset and record the build hash, OS and results.
 
@@ -487,4 +487,14 @@ The orchestrator delegated settings persistence and recovery, scale geometry, an
 | Physical acceptance | High | Laptop sections of the [Windows sheet](windows-checks.md), then the hand-over reset | Sadra on her laptop |
 | Uninstall with remove leaves empty owned backup folders and the installer script in `%LOCALAPPDATA%\Mallow-Gift` | Low | Harmless; reinstall reuses the folder. Remove it by hand if wanted | Later |
 
-**Next task: P10.2 (Windows CI run), then P10.3.**
+### Windows CI follow-up · 24 December 2026
+
+| Check | Evidence | Result |
+|---|---|---|
+| Windows development build | `npm run check` passed. `npm run smoke` played all 76 clips and passed foundation, movement and cursor play. The affection test took the dynamic input branch before the native shape was applied. Its timeout showed the populated Windows shape and disabled ignore flag. The test now waits for either valid padding state and checks that the body point is inside the native shape when active. [Development job](https://github.com/Sadra-Hekmat/Setare-pet/actions/runs/51292669823/job/158447607413) | Failed on first run. Fix pending Windows rerun. |
+| Windows x64 package | Both package jobs passed. Windows confirmed version 0.1.0.0, `NotSigned`, 12/12 installer scenarios, 8/8 packaged smoke groups and real package update, rollback and uninstall. The tested ZIP SHA-256 was `005923572b64f924d908028e53e6134fd5fc5b91a283d4a05a48dac6641e5fd5`. [Windows packaging job](https://github.com/Sadra-Hekmat/Setare-pet/actions/runs/51292669823/job/158448300012) | Passed. Gift candidate still requires private CI. |
+| Mac regression | `npm run check` passed all 172 tests. Full `npm run smoke` passed on the starting candidate. All eight hit-region tests passed on rerun. `node tests/smoke.mjs --affection-only` passed the revised input check, kisses, belly rubs and the edge regression. | Passed on Mac. |
+| Repository visibility | GitHub reported `Sadra-Hekmat/Setare-pet` as public. Sadra chose to keep using that repository. The package job requires private visibility before building the gift ZIP. | Private visibility pending. |
+| Laptop checklist | First fact eligibility is 30 minutes on a fresh profile. The checklist places fact observation in the two-hour run and gives the rollback and uninstall commands for the packaged app. [Windows checks](windows-checks.md) | Laptop test pending. |
+
+**Next task: P10.2 (green run in a private repository), then P10.3.**
