@@ -1,6 +1,6 @@
 # Windows verification sheet
 
-**Current status — pending.** Target: Windows x64. The first GitHub run passed packaging and the packaged Windows tests. Its Windows development smoke failed, and GitHub reports the repository as public. Use a private repository and a green run for the gift build. Only the recipient’s Windows laptop is available for physical acceptance.
+**Current status — CI passed, laptop pending.** Target: Windows x64. Desktop run #3 in the private repository passed all three jobs on 27 December. Use that run's `Mallow-win32-x64` artifact for the laptop. Only the recipient’s Windows laptop is available for physical acceptance.
 
 ## Evidence to record
 
@@ -9,6 +9,7 @@ Use one row per build. Keep usernames, device identifiers, reminder text and des
 | Date | Commit or package hash | Windows version and architecture | Display scale | Test type | Result and issue |
 |---|---|---|---|---|---|
 | 23 December 2026 | Commit `11bf21b`, ZIP SHA-256 `005923572b64f924d908028e53e6134fd5fc5b91a283d4a05a48dac6641e5fd5` | Windows Server 2025, x64 | Runner default | CI: verify, package, windows-package | Both package jobs and the development check passed. Development smoke failed. Executable status `NotSigned`. [First run](https://github.com/Sadra-Hekmat/Setare-pet/actions/runs/51292669823) |
+| 27 December 2026 | Commit `612cf34`, ZIP SHA-256: record from the run #3 `.sha256` file | windows-latest, x64 | Runner default | CI: verify, package, windows-package (run #3, manual, private) | All three jobs passed in 6 min 8 s. |
 | Pending | — | Unknown, x64 | Unknown | Laptop | Not tested |
 
 ## Windows CI (before the laptop)

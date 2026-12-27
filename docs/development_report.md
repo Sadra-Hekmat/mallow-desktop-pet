@@ -1,8 +1,8 @@
 # Development report
 
-## Where we are · 24 December 2026
+## Where we are · 27 December 2026
 
-**Phase 10 is in progress.** The first Windows CI run passed the packaged app, installer, update, rollback and uninstall checks. The Windows development smoke failed at the affection input gate. The updated smoke waits for either an applied Windows shape or the dynamic input gate. The repository is public. The gift still needs a green private run and physical laptop acceptance. [First Windows CI run](https://github.com/Sadra-Hekmat/Setare-pet/actions/runs/51292669823)
+**Phase 10: Windows CI is green. Only her laptop remains.** On 27 December the repository was made private and Desktop run #3 (manual, `main` at `612cf34`) passed all three jobs: the Windows development check and full smoke, the x64 package build, and the Windows install, packaged smoke, update, rollback and uninstall. The executable stays unsigned because the official Electron Windows runtime is unsigned. The gift is held until the laptop checks in the [Windows sheet](windows-checks.md) pass.
 
 [First-run naming](evidence/phase-9-adoption.png) · [Named settings](evidence/phase-9-named.png) · [Desktop controls](evidence/phase-9-settings.png) · [Personalized card](evidence/phase-9-personalized-card.png) · [Native evidence](evidence/phase-9-adoption.json) · [Developer guide](../DEV.md) · [Plan](plan.md) · [Windows checks](windows-checks.md)
 
@@ -19,7 +19,7 @@
 | 7 · Edge behavior | Passed locally | Left, right and bottom peeking, spawn, corner sit, safe recovery and frequency controls |
 | 8 · Content | Passed locally | Local reminders, animated cards and curated English facts |
 | 9 · Adoption | Passed locally | First-run naming, persistent settings, native controls and recovery |
-| 10 · Windows release | Windows packaging passed. Private CI rerun and laptop pending. | Reduced motion, sound cues, x64 ZIP with per-user installer, rollback and keep/remove uninstall |
+| 10 · Windows release | Mac and Windows CI passed. Laptop acceptance pending. | Reduced motion, sound cues, x64 ZIP with per-user installer, rollback and keep/remove uninstall |
 | Android companion | Later | Separate touch experience after Windows acceptance |
 
 ### Decisions to preserve
@@ -31,7 +31,7 @@
 
 ### Next three steps
 
-1. **P10.2** — Sadra will commit the updates in the existing repository. Confirm that repository is private before the next gift build. All three Desktop jobs (verify, package, windows-package) must pass.
+1. **P10.2 close-out** — Download the `Mallow-win32-x64` artifact from Desktop run #3 and record the SHA-256 in its `.sha256` file here and in the Windows sheet.
 2. **P10.3** — Check Smart App Control on her laptop. Copy the CI-tested `Mallow-win32-x64` ZIP by USB and run the laptop sections of the [Windows sheet](windows-checks.md), including the two-hour observation.
 3. **Hand-over** — Remove test saves with the hand-over reset and record the build hash, OS and results.
 
@@ -491,10 +491,11 @@ The orchestrator delegated settings persistence and recovery, scale geometry, an
 
 | Check | Evidence | Result |
 |---|---|---|
-| Windows development build | `npm run check` passed. `npm run smoke` played all 76 clips and passed foundation, movement and cursor play. The affection test took the dynamic input branch before the native shape was applied. Its timeout showed the populated Windows shape and disabled ignore flag. The test now waits for either valid padding state and checks that the body point is inside the native shape when active. [Development job](https://github.com/Sadra-Hekmat/Setare-pet/actions/runs/51292669823/job/158447607413) | Failed on first run. Fix pending Windows rerun. |
+| Windows development build | `npm run check` passed. `npm run smoke` played all 76 clips and passed foundation, movement and cursor play. The affection test took the dynamic input branch before the native shape was applied. Its timeout showed the populated Windows shape and disabled ignore flag. The test now waits for either valid padding state and checks that the body point is inside the native shape when active. [Development job](https://github.com/Sadra-Hekmat/Setare-pet/actions/runs/51292669823/job/158447607413) | Failed on first run. Passed in runs #2 and #3. |
 | Windows x64 package | Both package jobs passed. Windows confirmed version 0.1.0.0, `NotSigned`, 12/12 installer scenarios, 8/8 packaged smoke groups and real package update, rollback and uninstall. The tested ZIP SHA-256 was `005923572b64f924d908028e53e6134fd5fc5b91a283d4a05a48dac6641e5fd5`. [Windows packaging job](https://github.com/Sadra-Hekmat/Setare-pet/actions/runs/51292669823/job/158448300012) | Passed. Gift candidate still requires private CI. |
 | Mac regression | `npm run check` passed all 172 tests. Full `npm run smoke` passed on the starting candidate. All eight hit-region tests passed on rerun. `node tests/smoke.mjs --affection-only` passed the revised input check, kisses, belly rubs and the edge regression. | Passed on Mac. |
-| Repository visibility | GitHub reported `Sadra-Hekmat/Setare-pet` as public. Sadra chose to keep using that repository. The package job requires private visibility before building the gift ZIP. | Private visibility pending. |
+| Repository visibility | GitHub reported `Sadra-Hekmat/Setare-pet` as public on 24 December. Run #2 correctly stopped at the private-repository guard while its verify job passed. Sadra made the repository private on 27 December. | Private. |
 | Laptop checklist | First fact eligibility is 30 minutes on a fresh profile. The checklist places fact observation in the two-hour run and gives the rollback and uninstall commands for the packaged app. [Windows checks](windows-checks.md) | Laptop test pending. |
+| Private rerun | Repository made private on 27 December. Desktop run #3 (manual dispatch, `main` at `612cf34`) passed verify, package and windows-package in 6 min 8 s. The two earlier red runs stay in the history and are superseded. | Pass |
 
-**Next task: P10.2 (green run in a private repository), then P10.3.**
+**Next task: record the run #3 ZIP hash, then P10.3 on her laptop.**

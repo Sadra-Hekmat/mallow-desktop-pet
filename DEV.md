@@ -9,7 +9,7 @@
 
 ## Copy this into Sol for the next task
 
-> Continue P10.2/P10.3. Read the latest report and Phase 10 in docs/plan.md. The first run passed both package jobs and failed the Windows development smoke at the affection input gate. Run the updated smoke on a private remote and require all three Desktop jobs to pass. Use that run's `Mallow-win32-x64` artifact for the laptop and record its SHA-256. Walk the owner through the laptop section of docs/windows-checks.md and record each observation.
+> Continue P10.3. Read the latest report and Phase 10 in docs/plan.md. Windows CI run #3 in the private repository passed all three jobs. Use that run's `Mallow-win32-x64` artifact for the laptop and record its SHA-256. Walk the owner through the laptop section of docs/windows-checks.md and record each observation.
 
 For later sessions replace the example with the next ID from the report. When splitting work, give each worker one independent output and non-overlapping files. The orchestrator owns the plan, integration, verification and user communication.
 
