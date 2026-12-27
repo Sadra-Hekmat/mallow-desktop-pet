@@ -1,6 +1,27 @@
 # Mallow
 
-An English pixel-art desktop companion for Sadra’s girlfriend. Windows is the first release target. She’ll choose the cat’s name. Mallow is the working title.
+**A tiny pixel cat, made to live on my girlfriend’s laptop.**
+
+![Mallow, a cream and orange pixel cat with a clover on her head, reacting to clicks and giving kisses](docs/evidence/phase-6-affection-preview.gif)
+
+I made Mallow for my girlfriend, so there’s always someone small and cute keeping her company while she’s on her laptop. Mallow is a **desktop pet**: a little animated character that lives on top of the screen, next to whatever you’re doing, with moods and habits of her own.
+
+She’s part cat, part plant, with cream fur, orange stripes, a clover sprouting from her head and a flower bud at the tip of her tail. Mallow is only a working name. The first time the app opens, my girlfriend gets to adopt the cat and choose the real one.
+
+**What Mallow does**
+
+- Wanders around the desktop, sits, looks about and naps when she’s sleepy
+- Watches the cursor, wiggles and pounces on it
+- Comes over to give kisses and rolls over for belly rubs
+- Gets grumpy if you click her too many times in a row
+- Peeks in from the edges of the screen
+- Brings reminders and small fun facts
+
+She also knows when to behave. Focus mode stops the pouncing, kisses and reminders, sounds stay off until you turn them on, and she can be paused or hidden at any time. Everything stays on the laptop, with no account, no tracking and no internet needed.
+
+## Status and setup
+
+Windows is the first release target, and the app is in English.
 
 **Phase 10: the Windows x64 release candidate is built and verified on the Mac.** Mallow walks, naps, plays, responds to clicks, gives kisses, offers her belly for rubs and peeks from the desktop edges. She can show reminders and share short curated facts with animated cards. Reduced motion keeps her still, and optional sound cues are muted by default. A private ZIP with a per-user installer is built by `npm run package:windows` and tested by the Windows CI workflow. Her laptop is the final check. See the report for the latest verification and pending Windows checks.
 
